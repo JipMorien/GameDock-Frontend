@@ -34,6 +34,22 @@ const games = [
       'Play in fullscreen for the best experience!',
     ],
   },
+  {
+    slug: 'mpshooter',
+    title: 'Multiplayer Shooter',
+    description:
+        'Multiplayer Shooter is a fast online arena shooter. Join a lobby, pick your weapon and outplay up to seven other players.',
+    iframeUrl: 'https://games.gamedoc.tech/mpshooter/index.html',
+    frameClass: 'aspect-video',
+    iframeClass: 'w-full h-full',
+    controls: [
+      'Use WASD to move and Shift to sprint',
+      'Aim with the mouse, left-click to shoot, right-click to aim down sights',
+      'Press R to reload and 1 / 2 to switch weapons',
+      'Hold Tab for the scoreboard, Esc for the menu',
+      'Join a lobby from the server list to play online',
+    ],
+  },
 ]
 
 const game = computed(() =>
