@@ -46,10 +46,10 @@ function sendFriendRequest() {
 </script>
 
 <template>
-  <div class="min-h-screen py-8">
-    <UContainer>
+  <div class="min-h-screen pt-12 pb-24 text-[var(--gd-text)]">
+    <UContainer class="max-w-5xl">
       <!-- Profile Header -->
-      <div class="game-container rounded-lg p-6 mb-8">
+      <div class="game-container rounded-2xl p-6 mb-8">
         <div class="flex flex-col md:flex-row items-center md:items-start gap-6">
           <!-- Avatar -->
           <div class="relative">
@@ -57,31 +57,31 @@ function sendFriendRequest() {
               :src="user.avatar"
               :alt="user.username"
               size="3xl"
-              class="ring-4 ring-[var(--arcade-neon-cyan)]"
+              class="ring-4 ring-[var(--gd-bg-deep)]"
             />
-            <div class="absolute -bottom-2 -right-2 bg-[var(--arcade-neon-pink)] rounded-full px-3 py-1">
-              <span class="font-pixel text-xs text-white">LVL {{ user.level }}</span>
+            <div class="absolute -bottom-2 -right-2 rounded-full bg-[var(--gd-accent)] px-2.5 py-0.5">
+              <span class="text-sm font-bold text-[var(--gd-on-accent)]">Level {{ user.level }}</span>
             </div>
           </div>
 
           <!-- User Info -->
           <div class="flex-1 text-center md:text-left">
-            <h1 class="font-pixel text-xl text-[var(--arcade-neon-cyan)] neon-text-cyan mb-2">
+            <h1 class="font-display mb-2 text-[clamp(1.8rem,4vw,2.75rem)] leading-none">
               {{ user.username }}
             </h1>
-            <p class="font-retro text-lg text-muted mb-4">Member since {{ user.memberSince }}</p>
+            <p class="text-base text-muted mb-4">Member since {{ user.memberSince }}</p>
 
             <!-- Quick Stats Row -->
             <div class="flex flex-wrap justify-center md:justify-start gap-4">
-              <UBadge variant="subtle" size="lg" class="font-retro">
+              <UBadge variant="subtle" size="lg" class="">
                 <UIcon name="i-lucide-trophy" class="size-4 mr-1" />
                 Rank #{{ user.rank }}
               </UBadge>
-              <UBadge variant="subtle" size="lg" color="success" class="font-retro">
+              <UBadge variant="subtle" size="lg" color="success" class="">
                 <UIcon name="i-lucide-trending-up" class="size-4 mr-1" />
                 {{ user.winRate }}% Win Rate
               </UBadge>
-              <UBadge variant="subtle" size="lg" color="warning" class="font-retro">
+              <UBadge variant="subtle" size="lg" color="warning" class="">
                 <UIcon name="i-lucide-star" class="size-4 mr-1" />
                 {{ user.highScore.toLocaleString() }} High Score
               </UBadge>
@@ -93,106 +93,80 @@ function sendFriendRequest() {
             <UButton
               v-if="!isFriend && !requestSent"
               icon="i-lucide-user-plus"
-              class="font-pixel text-xs bg-[var(--arcade-neon-pink)] hover:bg-[var(--arcade-neon-pink)]/80 text-white arcade-btn"
+              class="rounded-full px-4 font-bold"
               @click="sendFriendRequest"
             >
-              ADD FRIEND
+              Add friend
             </UButton>
             <UButton
               v-else-if="requestSent"
               icon="i-lucide-clock"
               variant="outline"
-              class="font-pixel text-xs"
+              class="rounded-full px-4 font-bold"
               disabled
             >
-              REQUEST SENT
+              Request sent
             </UButton>
             <UButton
               v-else
               icon="i-lucide-check"
               variant="outline"
-              class="font-pixel text-xs text-[var(--arcade-neon-cyan)]"
+              class="rounded-full px-4 font-bold"
             >
-              FRIENDS
+              Friends
             </UButton>
             <UButton
               icon="i-lucide-gamepad-2"
               variant="ghost"
-              class="font-pixel text-xs"
+              class="rounded-full px-4 font-bold"
             >
-              CHALLENGE
+              Challenge
             </UButton>
           </div>
         </div>
       </div>
 
       <!-- Stats Grid -->
-      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-        <div class="stat-card rounded-lg p-5 text-center">
-          <UIcon name="i-lucide-gamepad-2" class="size-8 text-[var(--arcade-neon-pink)] mx-auto mb-2" />
-          <p class="font-pixel text-xs text-muted mb-1">GAMES PLAYED</p>
-          <p class="font-retro text-3xl text-white">{{ user.totalGamesPlayed }}</p>
-        </div>
-        <div class="stat-card rounded-lg p-5 text-center">
-          <UIcon name="i-lucide-trophy" class="size-8 text-[var(--arcade-neon-cyan)] mx-auto mb-2" />
-          <p class="font-pixel text-xs text-muted mb-1">TOTAL WINS</p>
-          <p class="font-retro text-3xl text-white">{{ user.totalWins }}</p>
-        </div>
-        <div class="stat-card rounded-lg p-5 text-center">
-          <UIcon name="i-lucide-star" class="size-8 text-[var(--arcade-neon-yellow)] mx-auto mb-2" />
-          <p class="font-pixel text-xs text-muted mb-1">HIGH SCORE</p>
-          <p class="font-retro text-3xl text-white">{{ user.highScore.toLocaleString() }}</p>
-        </div>
-        <div class="stat-card rounded-lg p-5 text-center">
-          <UIcon name="i-lucide-medal" class="size-8 text-[var(--arcade-neon-pink)] mx-auto mb-2" />
-          <p class="font-pixel text-xs text-muted mb-1">GLOBAL RANK</p>
-          <p class="font-retro text-3xl text-white">#{{ user.rank }}</p>
-        </div>
+      <div class="mb-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <StatTile label="Games played" :value="user.totalGamesPlayed" icon="i-lucide-gamepad-2" />
+        <StatTile label="Wins" :value="user.totalWins" icon="i-lucide-trophy" />
+        <StatTile label="High score" :value="user.highScore.toLocaleString()" icon="i-lucide-star" />
+        <StatTile label="Rank" :value="`#${user.rank}`" icon="i-lucide-medal" />
       </div>
 
       <!-- Tabs -->
-      <div class="game-container rounded-lg p-6">
-        <div class="flex gap-4 mb-6 border-b border-[var(--arcade-neon-cyan)]/10 pb-4">
+      <div class="game-container rounded-2xl p-6">
+        <div class="flex gap-4 mb-6 border-b border-[var(--gd-border)] pb-4">
           <UButton
             :variant="activeTab === 'stats' ? 'solid' : 'ghost'"
-            :class="activeTab === 'stats' ? 'bg-[var(--arcade-neon-pink)] text-white' : ''"
-            class="font-pixel text-xs"
+                        class="rounded-full px-4 font-bold"
             @click="activeTab = 'stats'"
           >
-            STATISTICS
+            Statistics
           </UButton>
           <UButton
             :variant="activeTab === 'posts' ? 'solid' : 'ghost'"
-            :class="activeTab === 'posts' ? 'bg-[var(--arcade-neon-cyan)] text-black' : ''"
-            class="font-pixel text-xs"
+                        class="rounded-full px-4 font-bold"
             @click="activeTab = 'posts'"
           >
-            FORUM POSTS
+            Forum posts
           </UButton>
         </div>
 
         <!-- Statistics Tab -->
         <div v-if="activeTab === 'stats'">
-          <h3 class="font-pixel text-sm text-muted mb-4">ACHIEVEMENTS</h3>
+          <h3 class="font-display mb-4 text-xl">Achievements</h3>
           <div class="grid grid-cols-3 sm:grid-cols-4 gap-4">
             <div
               v-for="achievement in stats.achievements"
               :key="achievement.id"
-              :class="[
-                'p-4 rounded-lg text-center transition-all',
-                achievement.unlocked
-                  ? 'bg-[var(--arcade-neon-cyan)]/10 border border-[var(--arcade-neon-cyan)]/30'
-                  : 'bg-gray-800/50 border border-gray-700 opacity-50'
-              ]"
+              :class="[ 'p-4 rounded-lg text-center transition-all', achievement.unlocked ? 'bg-[var(--gd-bg-deep)] ring-2 ring-[var(--gd-link)]' : 'bg-[var(--gd-bg-deep)] opacity-45' ]"
             >
               <UIcon
                 :name="achievement.icon"
-                :class="[
-                  'size-8 mx-auto mb-2',
-                  achievement.unlocked ? 'text-[var(--arcade-neon-cyan)]' : 'text-gray-500'
-                ]"
+                :class="[ 'size-8 mx-auto mb-2', achievement.unlocked ? 'text-[var(--gd-link)]' : 'text-muted' ]"
               />
-              <p class="font-pixel text-xs text-white">{{ achievement.name }}</p>
+              <p class="text-sm font-bold">{{ achievement.name }}</p>
             </div>
           </div>
         </div>
@@ -203,16 +177,16 @@ function sendFriendRequest() {
             <div
               v-for="post in forumPosts"
               :key="post.id"
-              class="p-4 rounded-lg bg-black/30 border border-[var(--arcade-neon-cyan)]/10"
+              class="rounded-xl bg-[var(--gd-bg-deep)] p-4"
             >
-              <p class="font-retro text-lg text-white mb-3">{{ post.content }}</p>
+              <p class="text-base text-[var(--gd-text)] mb-3">{{ post.content }}</p>
               <div class="flex items-center gap-4 text-muted">
-                <span class="font-retro text-sm">{{ post.createdAt }}</span>
-                <span class="flex items-center gap-1 font-retro text-sm">
+                <span class="text-sm">{{ post.createdAt }}</span>
+                <span class="flex items-center gap-1 text-sm">
                   <UIcon name="i-lucide-heart" class="size-4" />
                   {{ post.likes }}
                 </span>
-                <span class="flex items-center gap-1 font-retro text-sm">
+                <span class="flex items-center gap-1 text-sm">
                   <UIcon name="i-lucide-message-circle" class="size-4" />
                   {{ post.comments }}
                 </span>

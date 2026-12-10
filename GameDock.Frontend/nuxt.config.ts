@@ -1,7 +1,7 @@
 export default defineNuxtConfig({
   devtools: { enabled: true },
   modules: ['@nuxt/ui'],
-  css: ['./app/assets/css/main.css'],
+  css: ['~/assets/css/main.css'],
 
   runtimeConfig: {
     public: {
@@ -23,7 +23,7 @@ export default defineNuxtConfig({
         { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
         {
           rel: 'stylesheet',
-          href: 'https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap'
+          href: 'https://fonts.googleapis.com/css2?family=Bungee&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Press+Start+2P&family=VT323&display=swap'
         }
       ]
     }

@@ -41,8 +41,8 @@ const isPosting = ref(false)
 const replyingTo = ref<number | null>(null)
 
 const characterCountClass = computed(() => {
-  if (characterCount.value > 450) return 'text-red-500'
-  if (characterCount.value > 400) return 'text-yellow-500'
+  if (characterCount.value > 450) return 'text-[var(--gd-accent)]'
+  if (characterCount.value > 400) return 'text-[var(--gd-accent-hi)]'
   return 'text-muted'
 })
 
@@ -86,17 +86,16 @@ onUnmounted(async () => {
 </script>
 
 <template>
-  <div class="min-h-screen py-8">
-    <UContainer>
-      <!-- Header -->
-      <div class="text-center mb-8">
-        <h1 class="font-pixel text-xl text-[var(--arcade-neon-cyan)] neon-text-cyan mb-2">FORUM</h1>
-        <p class="font-retro text-lg text-muted">Connect with the GameDock community</p>
-      </div>
+  <div class="min-h-screen pb-24 text-[var(--gd-text)]">
+    <UContainer class="max-w-3xl">
+      <PageHeader
+        title="Forum"
+        description="Share tips, report bugs and tell developers what you think of their games."
+      />
 
       <!-- New Post Form -->
-      <div class="game-container rounded-lg p-6 mb-8">
-        <h2 class="font-pixel text-sm text-[var(--arcade-neon-pink)] mb-4">CREATE A POST</h2>
+      <div class="game-container rounded-2xl p-6 mb-10">
+        <h2 class="font-display text-xl mb-4">Write a post</h2>
         <UForm :schema="postSchema" :state="newPostState" @submit="onSubmitPost">
           <UFormField name="content">
             <UTextarea
@@ -106,34 +105,43 @@ onUnmounted(async () => {
             />
           </UFormField>
           <div class="flex items-center justify-between mt-3">
-            <span :class="['font-retro text-sm', characterCountClass]">
+            <span :class="['text-sm tabular-nums', characterCountClass]">
               {{ characterCount }}/500 characters
             </span>
             <UButton
                 type="submit"
                 :loading="isPosting"
                 :disabled="!newPostContent.trim() || newPostContent.length > 500"
+              class="rounded-full px-5 font-bold"
             >
-              POST
+              Post
             </UButton>
           </div>
         </UForm>
       </div>
 
-      <div v-if="pending" class="text-center font-retro text-muted mb-4">
-        Loading posts...
+      <p v-if="pending" class="mb-4 text-muted">
+        Loading posts…
+      </p>
+
+      <p v-if="error" class="mb-4 text-[var(--gd-accent-hi)]">
+        The posts could not be loaded. Refresh the page to try again.
+      </p>
+
+      <div
+        v-if="!pending && !error && posts.length === 0"
+        class="game-container rounded-2xl p-8"
+      >
+        <p class="font-display text-xl">No posts yet</p>
+        <p class="mt-2 text-muted">Start the first conversation with the form above.</p>
       </div>
 
-      <div v-if="error" class="text-center font-retro text-red-500 mb-4">
-        Could not load posts.
-      </div>
-      
       <!-- Posts List -->
       <div class="space-y-6">
         <div
           v-for="post in posts"
           :key="post.id"
-          class="game-container rounded-lg p-6"
+          class="game-container rounded-2xl p-6"
         >
           <!-- Post Header -->
           <div class="flex items-start gap-4 mb-4">
@@ -142,38 +150,38 @@ onUnmounted(async () => {
                 :src="post.author.avatar"
                 :alt="post.author.username"
                 size="md"
-                class="ring-2 ring-[var(--arcade-neon-cyan)]"
+                class="ring-2 ring-[var(--gd-link)]"
               />
             </NuxtLink>
             <div class="flex-1">
               <div class="flex items-center gap-2">
-                <NuxtLink :to="`/profile/${post.author.username}`" class="font-retro text-lg text-white hover:text-[var(--arcade-neon-cyan)] transition-colors">
+                <NuxtLink :to="`/profile/${post.author.username}`" class="text-base text-[var(--gd-text)] hover:text-[var(--gd-link)] transition-colors">
                   {{ post.author.username }}
                 </NuxtLink>
-                <UBadge variant="subtle" size="sm" class="font-pixel text-xs">
-                  LVL {{ post.author.level }}
+                <UBadge variant="subtle" size="sm" class="font-bold">
+                  Level {{ post.author.level }}
                 </UBadge>
               </div>
-              <p class="font-retro text-sm text-muted">{{ post.createdAt }}</p>
+              <p class="text-sm text-muted">{{ post.createdAt }}</p>
             </div>
           </div>
 
           <!-- Post Content -->
-          <p class="font-retro text-lg text-white mb-4 whitespace-pre-wrap">{{ post.content }}</p>
+          <p class="text-base text-[var(--gd-text)] mb-4 whitespace-pre-wrap">{{ post.content }}</p>
 
           <!-- Post Actions -->
           <div class="flex items-center gap-4 mb-4">
             <UButton
                 variant="ghost"
                 size="sm"
-                :class="post.liked ? 'text-[var(--arcade-neon-pink)]' : 'text-muted'"
+                :class="post.liked ? 'text-[var(--gd-accent)]' : 'text-muted'"
                 @click="toggleLike(post)"
             >
               <UIcon
                   :name="post.liked ? 'i-lucide-heart' : 'i-lucide-heart'"
                   class="size-4 mr-1"
               />
-              <span class="font-retro">{{ post.likes }}</span>
+              <span class="">{{ post.likes }}</span>
             </UButton>
 
             <UButton
@@ -186,60 +194,60 @@ onUnmounted(async () => {
                   name="i-lucide-message-circle"
                   class="size-4 mr-1"
               />
-              <span class="font-retro">{{ post.comments.length }}</span>
+              <span class="">{{ post.comments.length }}</span>
             </UButton>
 
             <UButton
                 variant="ghost"
                 size="sm"
-                class="text-red-500"
+                class="text-[var(--gd-accent-hi)]"
                 @click="onDeletePost(post.id)"
             >
               <UIcon
                   name="i-lucide-trash-2"
                   class="size-4 mr-1"
               />
-              <span class="font-retro">Delete</span>
+              <span class="">Delete</span>
             </UButton>
           </div>
           <!-- Comments -->
-          <div v-if="post.comments.length > 0" class="border-t border-[var(--arcade-neon-cyan)]/10 pt-4 space-y-4">
+          <div v-if="post.comments.length > 0" class="border-t border-[var(--gd-link)]/10 pt-4 space-y-4">
             <div
               v-for="comment in post.comments"
               :key="comment.id"
-              class="flex gap-3 pl-4 border-l-2 border-[var(--arcade-neon-cyan)]/20"
+              class="flex gap-3 pl-4 border-l-2 border-[var(--gd-link)]/20"
             >
               <NuxtLink :to="`/profile/${comment.author.username}`">
                 <UAvatar
                   :src="comment.author.avatar"
                   :alt="comment.author.username"
                   size="sm"
-                  class="ring-1 ring-[var(--arcade-neon-cyan)]/50"
+                  class="ring-1 ring-[var(--gd-link)]/50"
                 />
               </NuxtLink>
               <div class="flex-1">
                 <div class="flex items-center gap-2 mb-1">
-                  <NuxtLink :to="`/profile/${comment.author.username}`" class="font-retro text-sm text-white hover:text-[var(--arcade-neon-cyan)]">
+                  <NuxtLink :to="`/profile/${comment.author.username}`" class="text-sm text-[var(--gd-text)] hover:text-[var(--gd-link)]">
                     {{ comment.author.username }}
                   </NuxtLink>
-                  <span class="font-retro text-xs text-muted">{{ comment.createdAt }}</span>
+                  <span class="text-xs text-muted">{{ comment.createdAt }}</span>
                 </div>
-                <p class="font-retro text-sm text-muted mb-2">{{ comment.content }}</p>
+                <p class="text-sm text-muted mb-2">{{ comment.content }}</p>
                 <UButton
                   variant="ghost"
                   size="xs"
-                  :class="comment.liked ? 'text-[var(--arcade-neon-pink)]' : 'text-muted'"
+                  :class="comment.liked ? 'text-[var(--gd-accent)]' : 'text-muted'"
                   @click="toggleCommentLike(comment)"
                 >
                   <UIcon name="i-lucide-heart" class="size-3 mr-1" />
-                  <span class="font-retro text-xs">{{ comment.likes }}</span>
+                  <span class="text-xs">{{ comment.likes }}</span>
                 </UButton>
               </div>
             </div>
           </div>
 
           <!-- Reply Form -->
-          <div v-if="replyingTo === post.id" class="mt-4 pt-4 border-t border-[var(--arcade-neon-cyan)]/10">
+          <div v-if="replyingTo === post.id" class="mt-4 pt-4 border-t border-[var(--gd-link)]/10">
             <div class="flex gap-3">
               <UAvatar src="/placeholder-user.jpg" alt="You" size="sm" />
               <div class="flex-1">
@@ -247,17 +255,17 @@ onUnmounted(async () => {
                     v-model:model-value="replyState[post.id]"
                     placeholder="Write a comment..."
                     :rows="2"
-                    class="font-retro mb-2"
+                    class="mb-2"
                 />
                 <div class="flex items-center justify-between">
-                  <span class="font-retro text-xs text-muted">
+                  <span class="text-xs text-muted">
                     {{ (replyState[post.id]?.length || 0) }}/500
                   </span>
                   <div class="flex gap-2">
                     <UButton
                       variant="ghost"
                       size="sm"
-                      class="font-retro"
+                      class=""
                       @click="replyingTo = null"
                     >
                       Cancel
@@ -265,10 +273,10 @@ onUnmounted(async () => {
                     <UButton
                       size="sm"
                       :disabled="!replyState[post.id] || (replyState[post.id]?.length ?? 0) > 500"
-                      class="font-pixel text-xs bg-[var(--arcade-neon-cyan)] hover:bg-[var(--arcade-neon-cyan)]/80 text-black"
+                      class="rounded-full px-4 font-bold"
                       @click="submitReply(post.id)"
                     >
-                      REPLY
+                      Reply
                     </UButton>
                   </div>
                 </div>
@@ -278,12 +286,6 @@ onUnmounted(async () => {
         </div>
       </div>
 
-      <!-- Load More -->
-      <div class="text-center mt-8">
-        <UButton variant="ghost" class="font-retro text-[var(--arcade-neon-cyan)]">
-          Load More Posts
-        </UButton>
-      </div>
     </UContainer>
   </div>
 </template>

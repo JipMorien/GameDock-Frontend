@@ -1,33 +1,21 @@
-interface BackendProfile {
-    profileId: number
-    userName: string
-    userId: number
-    bio: string
-    avatarId: number
-    createdAt: string
-}
+import type { BackendProfile, PlayerProfile } from '~/types/profile'
 
+// Loads one profile: your own (no id) or another player's (by user id).
+// Only what the API returns is exposed; game numbers come from useStatistics.
 export const useProfile = (userId?: number) => {
     const api = useApi()
 
     const profile = ref<BackendProfile | null>(null)
-    const pending = ref(false)
+    // Starts true so the page shows "Loading…" instead of a blank "Unknown player" card.
+    const pending = ref(true)
     const error = ref(false)
 
-    const user = computed(() => ({
+    const user = computed<PlayerProfile>(() => ({
         userId: profile.value?.userId,
-        username: profile.value?.userName ?? 'Unknown Player',
+        username: profile.value?.userName ?? 'Unknown player',
         avatar: `/avatars/avatar-${profile.value?.avatarId ?? 1}.png`,
         bio: profile.value?.bio ?? '',
         memberSince: profile.value?.createdAt ?? '',
-        level: 23,
-        xp: 7850,
-        xpToNextLevel: 10000,
-        totalGamesPlayed: 342,
-        totalWins: 186,
-        winRate: 54.4,
-        highScore: 28750,
-        rank: 156,
     }))
 
     async function loadProfile() {
@@ -46,10 +34,6 @@ export const useProfile = (userId?: number) => {
         }
     }
 
-    const xpProgress = computed(() => {
-        return (user.value.xp / user.value.xpToNextLevel) * 100
-    })
-
     onMounted(loadProfile)
 
     return {
@@ -57,7 +41,6 @@ export const useProfile = (userId?: number) => {
         user,
         pending,
         error,
-        xpProgress,
         loadProfile,
     }
 }

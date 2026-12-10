@@ -1,222 +1,153 @@
 <script setup lang="ts">
+import { games } from '~/data/games'
+
+const { playersOnline, browserLobbies, status } = useLobbies()
+
+const bandTitles = games.map(g => g.title)
+const bandLines = ['Play in your browser', 'Join a lobby', 'Post in the forum', 'Climb the leaderboard']
+
 definePageMeta({
   title: 'Home',
 })
-
-const isPlaying = ref(false)
-
-// Simulated player stats
-const playerStats = ref({
-  highScore: 12450,
-  gamesPlayed: 47,
-  rank: 156,
-  level: 23,
-})
-
-// Simulated recent games
-const recentGames = [
-  { id: 1, score: 8750, date: '2 hours ago', result: 'win' },
-  { id: 2, score: 6200, date: '5 hours ago', result: 'loss' },
-  { id: 3, score: 11200, date: 'Yesterday', result: 'win' },
-]
-
-const gameFrame = ref<HTMLIFrameElement | null>(null)
-
-function startGame() {
-  isPlaying.value = true
-
-  nextTick(() => {
-    gameFrame.value?.focus()
-  })
-}
-
-function toggleFullscreen() {
-  const iframe = gameFrame.value
-
-  if (!iframe) return
-
-  if (iframe.requestFullscreen) {
-    iframe.requestFullscreen()
-  }
-}
 </script>
 
 <template>
-  <div class="min-h-screen">
-    <!-- Hero Section -->
-    <section class="relative py-12 lg:py-20 overflow-hidden">
-      <!-- Background effects -->
-      <div class="absolute inset-0 bg-gradient-to-b from-[var(--arcade-neon-pink)]/5 via-transparent to-[var(--arcade-neon-cyan)]/5" />
-      <div class="absolute top-20 left-10 w-32 h-32 bg-[var(--arcade-neon-pink)]/10 rounded-full blur-3xl" />
-      <div class="absolute bottom-20 right-10 w-40 h-40 bg-[var(--arcade-neon-cyan)]/10 rounded-full blur-3xl" />
-
+  <div class="home min-h-screen text-[var(--gd-text)]">
+    <!-- Hero: what GameDock is, next to the cabinet -->
+    <section class="relative overflow-hidden pt-10 pb-20 lg:pt-16 lg:pb-28">
       <UContainer>
-        <div class="grid lg:grid-cols-2 gap-8 lg:gap-12 items-center">
-          <!-- Left: Game Canvas -->
-          <div class="order-2 lg:order-1">
-            <div class="game-container rounded-lg p-1 scanlines">
-              <div class="bg-black rounded aspect-video flex items-center justify-center relative overflow-hidden">
-
-                <!-- Start Screen -->
-                <div v-if="!isPlaying" class="text-center p-8">
-                  <UIcon
-                      name="i-lucide-gamepad-2"
-                      class="size-20 text-[var(--arcade-neon-cyan)] mb-4 mx-auto"
-                  />
-
-                  <h3 class="font-pixel text-lg text-[var(--arcade-neon-pink)] mb-2">
-                    GAME CANVAS
-                  </h3>
-
-                  <p class="font-retro text-xl text-muted mb-6">
-                    Your WebGL game will load here
-                  </p>
-
-                  <UButton
-                      size="lg"
-                      class="font-pixel text-sm bg-[var(--arcade-neon-cyan)] hover:bg-[var(--arcade-neon-cyan)]/80 text-black arcade-btn pulse-glow"
-                      @click="startGame"
-                  >
-                    PRESS START
-                  </UButton>
-                </div>
-
-                <!-- Game -->
-                <div
-                    v-else
-                    class="relative w-full h-full overflow-hidden"
-                >
-                  <iframe
-                      ref="gameFrame"
-                      src="/games/unity-game/index.html"
-                      class="w-full h-full border-0 overflow-hidden"
-                      scrolling="no"
-                      allow="fullscreen; gamepad"
-                      allowfullscreen
-                  />
-
-                  <!-- Fullscreen Button -->
-                  <button
-                      class="absolute top-2 right-2 z-10 px-3 py-2 rounded bg-black/70 text-[var(--arcade-neon-cyan)] border border-[var(--arcade-neon-cyan)] font-pixel text-xs hover:bg-[var(--arcade-neon-cyan)] hover:text-black transition"
-                      @click="toggleFullscreen"
-                  >
-                    FULLSCREEN
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <!-- Controls -->
-            <div class="flex justify-center gap-4 mt-4">
-              <div class="flex items-center gap-2">
-                <UKbd>W</UKbd>
-                <UKbd>A</UKbd>
-                <UKbd>S</UKbd>
-                <UKbd>D</UKbd>
-                <span class="font-retro text-sm text-muted">Move</span>
-              </div>
-
-              <div class="flex items-center gap-2">
-                <UKbd>Space</UKbd>
-                <span class="font-retro text-sm text-muted">Action</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Right: Hero Content -->
-          <div class="order-1 lg:order-2 text-center lg:text-left">
-            <h1 class="font-pixel text-2xl sm:text-3xl lg:text-4xl text-[var(--arcade-neon-cyan)] neon-text-cyan mb-4 leading-relaxed">
-              GAMEDOCK
+        <div class="grid items-center gap-12 lg:grid-cols-[1fr_minmax(0,34rem)] lg:gap-16">
+          <div class="max-w-xl">
+            <h1 class="font-display text-[clamp(2.2rem,5vw,3.75rem)] leading-[1.04]">
+              Games made by people, not studios.
             </h1>
 
-            <p class="font-retro text-2xl sm:text-3xl text-white mb-2">
-              Your Gaming Community
+            <p class="mt-6 max-w-[38ch] text-lg leading-relaxed text-[var(--gd-text-muted)] sm:text-xl">
+              GameDock is where independent developers put their browser games online.
+              Play them right here, talk about them in the forum and chase the top of the leaderboard.
             </p>
 
-            <p class="font-retro text-lg text-muted mb-8 max-w-md mx-auto lg:mx-0">
-              Play games, join the community, discuss on forums, and compete on leaderboards.
-            </p>
-
-            <!-- Quick Stats -->
-            <div class="grid grid-cols-2 gap-4 max-w-sm mx-auto lg:mx-0">
-              <div class="stat-card rounded-lg p-4 text-center">
-                <p class="font-pixel text-xs text-[var(--arcade-neon-pink)] mb-1">
-                  HIGH SCORE
-                </p>
-
-                <p class="font-retro text-2xl text-white">
-                  {{ playerStats.highScore.toLocaleString() }}
-                </p>
-              </div>
-
-              <div class="stat-card rounded-lg p-4 text-center">
-                <p class="font-pixel text-xs text-[var(--arcade-neon-cyan)] mb-1">
-                  RANK
-                </p>
-
-                <p class="font-retro text-2xl text-white">
-                  #{{ playerStats.rank }}
-                </p>
-              </div>
-
-              <div class="stat-card rounded-lg p-4 text-center">
-                <p class="font-pixel text-xs text-[var(--arcade-neon-yellow)] mb-1">
-                  LEVEL
-                </p>
-
-                <p class="font-retro text-2xl text-white">
-                  {{ playerStats.level }}
-                </p>
-              </div>
-
-              <div class="stat-card rounded-lg p-4 text-center">
-                <p class="font-pixel text-xs text-muted mb-1">
-                  GAMES
-                </p>
-
-                <p class="font-retro text-2xl text-white">
-                  {{ playerStats.gamesPlayed }}
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </UContainer>
-    </section>
-
-    <!-- Recent Games -->
-    <section class="py-12 border-t border-[var(--arcade-neon-cyan)]/10">
-      <UContainer>
-        <h2 class="font-pixel text-lg text-[var(--arcade-neon-pink)] mb-6 text-center">
-          RECENT GAMES
-        </h2>
-
-        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 max-w-4xl mx-auto">
-          <div
-              v-for="game in recentGames"
-              :key="game.id"
-              class="stat-card rounded-lg p-4 flex items-center justify-between"
-          >
-            <div>
-              <p class="font-retro text-xl text-white">
-                {{ game.score.toLocaleString() }} pts
-              </p>
-
-              <p class="font-retro text-sm text-muted">
-                {{ game.date }}
-              </p>
+            <div class="mt-8 flex flex-wrap gap-x-8 gap-y-3 text-lg font-bold">
+              <NuxtLink to="/games" class="home-link gd-focus">
+                Browse all games
+              </NuxtLink>
+              <NuxtLink to="/leaderboard" class="home-link gd-focus">
+                See the leaderboard
+              </NuxtLink>
             </div>
 
-            <UBadge
-                :color="game.result === 'win' ? 'success' : 'error'"
-                variant="subtle"
-                class="font-pixel text-xs"
+            <p
+              v-if="status === 'ok'"
+              class="live mt-10 inline-flex items-center gap-3 rounded-full py-2 pr-5 pl-3 text-[var(--gd-text)]"
             >
-              {{ game.result.toUpperCase() }}
-            </UBadge>
+              <span class="live-dot" aria-hidden="true" />
+              <span v-if="playersOnline > 0">
+                {{ playersOnline }} {{ playersOnline === 1 ? 'player is' : 'players are' }} in a lobby right now
+              </span>
+              <span v-else>
+                {{ browserLobbies.length }} lobbies open and waiting for players
+              </span>
+            </p>
           </div>
+
+          <HomeArcadeCabinet :games="games" />
         </div>
       </UContainer>
     </section>
+
+    <!-- Scroll band: game titles drift past, faster while scrolling -->
+    <div class="band border-y border-[var(--gd-border)] py-6">
+      <ScrollVelocity :items="bandTitles" :base-velocity="-45">
+        <template #default="{ item }">
+          <span class="band-title font-display px-8 text-[clamp(2.5rem,7vw,5.5rem)] leading-none">{{ item }}</span>
+          <span class="band-coin" />
+        </template>
+      </ScrollVelocity>
+      <ScrollVelocity :items="bandLines" :base-velocity="35" class="mt-4">
+        <template #default="{ item }">
+          <span class="px-6 text-xl font-bold text-[var(--gd-text-muted)] sm:text-2xl">{{ item }}</span>
+          <span class="band-dot" />
+        </template>
+      </ScrollVelocity>
+    </div>
+
+    <HomeLiveLobbies />
+
+    <!-- All games -->
+    <section class="pb-20">
+      <UContainer>
+        <h2 class="font-display text-3xl sm:text-4xl">
+          All games
+        </h2>
+        <p class="mt-2 text-[var(--gd-text-muted)]">
+          {{ games.length }} {{ games.length === 1 ? 'game' : 'games' }} you can play in your browser, no download needed.
+        </p>
+
+        <ul class="mt-8 grid gap-6 md:grid-cols-2">
+          <li v-for="game in games" :key="game.slug">
+            <GameTile :game="game" />
+          </li>
+        </ul>
+      </UContainer>
+    </section>
+
+    <HomeLatestPosts />
   </div>
 </template>
+
+<style scoped>
+.home {
+  background:
+    radial-gradient(60rem 40rem at 85% -10%, rgb(var(--gd-accent-rgb) / 0.12), transparent 60%),
+    var(--gd-bg);
+}
+
+.home-link {
+  color: var(--gd-link);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+
+.home-link:hover {
+  color: var(--gd-text);
+}
+
+.live {
+  background: var(--gd-bg-raised);
+  box-shadow: 0 0 0 2px var(--gd-border);
+}
+
+.live-dot {
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 999px;
+  background: var(--gd-live);
+  box-shadow: 0 0 0 4px rgb(61 220 132 / 0.2);
+}
+
+.band {
+  background: var(--gd-bg-deep);
+}
+
+/* Outlined arcade lettering, filled on the accent color */
+.band-title {
+  color: transparent;
+  -webkit-text-stroke: 2px var(--gd-accent);
+}
+
+.band-coin {
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 999px;
+  background: radial-gradient(circle at 35% 30%, var(--gd-accent-hi), var(--gd-accent) 55%, var(--gd-accent-lo));
+}
+
+.band-dot {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 999px;
+  background: var(--gd-link);
+}
+
+</style>

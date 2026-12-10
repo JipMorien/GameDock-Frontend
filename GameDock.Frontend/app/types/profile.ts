@@ -15,6 +15,16 @@ export interface BackendProfile {
     createdAt: string
 }
 
+/** What a profile page shows: only fields the API really returns. */
+export interface PlayerProfile {
+    userId: number | undefined
+    username: string
+    avatar: string
+    bio: string
+    /** ISO date string from the API, '' when unknown */
+    memberSince: string
+}
+
 export interface UserProfile {
     username: string
     email: string

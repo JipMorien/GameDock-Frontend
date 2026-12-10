@@ -103,25 +103,83 @@
   animation: pulse-glow 2s ease-in-out infinite;
 }
 
-/* Game container styling */
-.game-container {
-  background: linear-gradient(180deg, var(--arcade-darker) 0%, var(--arcade-dark) 100%);
-  border: 3px solid var(--arcade-neon-cyan);
-  box-shadow: 0 0 20px rgba(0, 247, 255, 0.3),
-              inset 0 0 60px rgba(0, 247, 255, 0.05);
-}
-
-/* Stats card styling */
+/* Panels used across pages (old class names, new look) */
+.game-container,
 .stat-card {
-  background: linear-gradient(135deg, rgba(255, 45, 149, 0.1) 0%, rgba(0, 247, 255, 0.1) 100%);
-  border: 2px solid rgba(0, 247, 255, 0.3);
+  background: var(--gd-bg-raised);
+  border: 0;
+  box-shadow: 0 0 0 2px var(--gd-border);
 }
 
 /* Dark theme overrides for Nuxt UI */
 .dark {
-  --ui-bg: #0a0a0f;
-  --ui-bg-elevated: #12121a;
-  --ui-bg-accented: #1a1a25;
-  --ui-border: #2a2a3a;
-  --ui-border-accented: #3a3a4a;
+  --ui-bg: var(--gd-bg);
+  --ui-bg-elevated: var(--gd-bg-raised);
+  --ui-bg-accented: #273f70;
+  --ui-border: var(--gd-border);
+  --ui-border-accented: #3a5a92;
+  --ui-text: var(--gd-text);
+  --ui-text-muted: var(--gd-text-muted);
+  --ui-text-dimmed: #8d9ab5;
+  --ui-text-highlighted: var(--gd-text);
+
+  /* Nuxt UI buttons, badges, inputs: the cabinet accent */
+  --ui-primary: var(--gd-accent);
+  --ui-secondary: var(--gd-link);
+  --ui-radius: 0.75rem;
+}
+
+/* Nuxt UI cards and inputs in the cabinet palette */
+.dark [data-slot='root'].ring-default,
+.dark .ring-default {
+  --tw-ring-color: var(--gd-border);
+}
+
+/* Text on solid primary buttons: dark, like everywhere else on the accent */
+.dark .bg-primary {
+  color: var(--gd-on-accent);
+}
+
+/* ------------------------------------------------------------------
+   GameDock rework: arcade cabinet palette ("Sega blue")
+   Deep cabinet blue with a warm red-orange marquee. To try another
+   scheme, only change the values in this block.
+   ------------------------------------------------------------------ */
+:root {
+  --gd-bg: #16284a;          /* cabinet paint */
+  --gd-bg-raised: #1f3560;   /* bezel, tiles */
+  --gd-bg-deep: #0e1a33;     /* header, outlines */
+  --gd-bg-deep-rgb: 14 26 51;
+  --gd-border: #2c4677;
+
+  --gd-text: #f3ede2;        /* warm off-white */
+  --gd-text-muted: #b5c0d6;
+
+  --gd-accent: #ff5a3c;      /* marquee red-orange */
+  --gd-accent-hi: #ff8a5c;
+  --gd-accent-lo: #d93a1f;
+  --gd-accent-rgb: 255 90 60;
+  --gd-on-accent: #0e1a33;   /* text on the accent (dark reads better than white) */
+
+  --gd-link: #5fd9c5;        /* mint, for links and small controls */
+  --gd-live: #3ddc84;        /* "online" marker */
+
+  --font-display: 'Bungee', 'Impact', sans-serif;
+  --font-body: 'Atkinson Hyperlegible', system-ui, sans-serif;
+}
+
+body {
+  font-family: var(--font-body);
+}
+
+.font-display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: 0.01em;
+}
+
+/* Visible keyboard focus everywhere on the new pages */
+.gd-focus:focus-visible {
+  outline: 3px solid var(--gd-link);
+  outline-offset: 3px;
 }
