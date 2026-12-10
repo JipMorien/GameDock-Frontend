@@ -74,7 +74,7 @@ onMounted(async () => {
 
       <ul v-else class="mt-8 grid gap-4 md:grid-cols-3">
         <li v-for="post in posts" :key="post.postId">
-          <NuxtLink to="/forum" class="post gd-focus flex h-full flex-col rounded-xl p-5">
+          <NuxtLink to="/forum" class="post gd-focus gd-lift flex h-full flex-col rounded-xl p-5">
             <p class="line-clamp-4 text-[1.05rem] leading-relaxed">
               {{ post.content }}
             </p>

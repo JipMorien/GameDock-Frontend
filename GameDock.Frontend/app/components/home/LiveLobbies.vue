@@ -43,7 +43,7 @@ function timeLabel(seconds: number, matchOver: boolean) {
         <li
           v-for="lobby in browserLobbies"
           :key="lobby.address"
-          class="lobby rounded-xl p-5"
+          class="lobby gd-lift rounded-xl p-5"
         >
           <div class="flex items-center justify-between gap-3">
             <p class="font-display text-xl">

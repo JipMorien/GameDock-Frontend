@@ -123,7 +123,7 @@ async function onSaveProfile() {
             Preview
           </p>
           <UAvatar
-            :src="`/avatars/avatar-${profileState.avatarId}.png`"
+            :src="`/avatars/avatar-${profileState.avatarId}.webp`"
             :alt="profileState.username"
             size="3xl"
             class="mx-auto mt-4 ring-4 ring-[var(--gd-accent)]"
@@ -160,7 +160,7 @@ async function onSaveProfile() {
                 @click="profileState.avatarId = avatar"
               >
                 <img
-                  :src="`/avatars/avatar-${avatar}.png`"
+                  :src="`/avatars/avatar-${avatar}.webp`"
                   alt=""
                   class="h-14 w-14 rounded-full object-cover"
                 >

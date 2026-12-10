@@ -19,7 +19,7 @@ const registerModalOpen = ref(false)
 const profile = ref<BackendProfile | null>(null)
 
 const avatarUrl = computed(() => {
-  return `/avatars/avatar-${profile.value?.avatarId ?? 1}.png`
+  return `/avatars/avatar-${profile.value?.avatarId ?? 1}.webp`
 })
 
 const navItems = computed<NavigationMenuItem[]>(() => [
@@ -88,13 +88,15 @@ const userMenuItems = [
 <template>
   <div>
     <UHeader class="site-header border-b-0 bg-[var(--gd-bg-deep)]/90 backdrop-blur">
+      <!-- UHeader already wraps the title in a link to "/"; a second link
+           inside it is invalid HTML and breaks hydration. -->
       <template #title>
-        <NuxtLink to="/" class="logo gd-focus flex items-center gap-2.5 rounded-md">
+        <span class="logo flex items-center gap-2.5 rounded-md">
           <span class="logo-coin" aria-hidden="true" />
           <span class="font-display text-xl text-[var(--gd-accent)]">
             GameDock
           </span>
-        </NuxtLink>
+        </span>
       </template>
 
       <UNavigationMenu :items="navItems" class="hidden lg:flex" />
@@ -180,7 +182,8 @@ const userMenuItems = [
         :ui="{ title: 'font-display text-xl', description: 'text-[var(--gd-text-muted)]' }"
     >
       <template #body>
-        <LoginForm
+        <!-- Lazy: the form (and zod) only load when the modal opens -->
+        <LazyLoginForm
             @success="handleAuthSuccess"
             @switch-to-register="loginModalOpen = false; registerModalOpen = true"
         />
@@ -194,7 +197,7 @@ const userMenuItems = [
         :ui="{ title: 'font-display text-xl', description: 'text-[var(--gd-text-muted)]' }"
     >
       <template #body>
-        <RegisterForm
+        <LazyRegisterForm
             @success="handleAuthSuccess"
             @switch-to-login="registerModalOpen = false; loginModalOpen = true"
         />

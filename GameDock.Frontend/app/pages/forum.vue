@@ -136,8 +136,9 @@ onUnmounted(async () => {
         <p class="mt-2 text-muted">Start the first conversation with the form above.</p>
       </div>
 
-      <!-- Posts List -->
-      <div class="space-y-6">
+      <!-- Posts List: new posts (yours, or live from others) slide in,
+           and the rest glide down to make room. -->
+      <TransitionGroup tag="div" name="post" class="space-y-6">
         <div
           v-for="post in posts"
           :key="post.id"
@@ -180,6 +181,7 @@ onUnmounted(async () => {
               <UIcon
                   :name="post.liked ? 'i-lucide-heart' : 'i-lucide-heart'"
                   class="size-4 mr-1"
+                  :class="{ 'gd-pop': post.liked }"
               />
               <span class="">{{ post.likes }}</span>
             </UButton>
@@ -239,7 +241,7 @@ onUnmounted(async () => {
                   :class="comment.liked ? 'text-[var(--gd-accent)]' : 'text-muted'"
                   @click="toggleCommentLike(comment)"
                 >
-                  <UIcon name="i-lucide-heart" class="size-3 mr-1" />
+                  <UIcon name="i-lucide-heart" class="size-3 mr-1" :class="{ 'gd-pop': comment.liked }" />
                   <span class="text-xs">{{ comment.likes }}</span>
                 </UButton>
               </div>
@@ -284,8 +286,41 @@ onUnmounted(async () => {
             </div>
           </div>
         </div>
-      </div>
+      </TransitionGroup>
 
     </UContainer>
   </div>
 </template>
+
+<style scoped>
+/* New posts slide in from above; deleted ones fade out; the rest glide. */
+.post-enter-active {
+  transition: opacity 450ms var(--ease-out-expo), transform 550ms var(--ease-out-expo);
+}
+
+.post-leave-active {
+  transition: opacity 200ms ease-in, transform 200ms ease-in;
+}
+
+.post-enter-from {
+  opacity: 0;
+  transform: translateY(-16px) scale(0.98);
+}
+
+.post-leave-to {
+  opacity: 0;
+  transform: scale(0.98);
+}
+
+.post-move {
+  transition: transform 500ms var(--ease-out-expo);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .post-enter-active,
+  .post-leave-active,
+  .post-move {
+    transition: none;
+  }
+}
+</style>

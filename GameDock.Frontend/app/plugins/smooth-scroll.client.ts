@@ -1,31 +1,26 @@
-import Lenis from 'lenis'
-import { gsap } from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import type Lenis from 'lenis'
 
-// Smooth scrolling (Lenis) driven by GSAP's ticker, so scroll-based
-// animations (ScrollTrigger) stay in sync with the scroll position.
+// Smooth scrolling (Lenis). It is loaded only after the page is ready and
+// runs its own animation frame loop, so neither Lenis nor GSAP ends up in the
+// JavaScript every page needs before it can show anything. GSAP is imported
+// by the components that animate, on the pages that use them.
 // Skipped entirely for people who ask their OS for reduced motion.
 export default defineNuxtPlugin(() => {
-  gsap.registerPlugin(ScrollTrigger)
+  const lenis = shallowRef<Lenis | null>(null)
 
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-
-  if (reduceMotion) {
-    return { provide: { gsap, lenis: null as Lenis | null } }
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    return { provide: { lenis } }
   }
 
-  const lenis = new Lenis({ lerp: 0.12, smoothWheel: true })
-
-  lenis.on('scroll', ScrollTrigger.update)
-  gsap.ticker.add(time => lenis.raf(time * 1000))
-  gsap.ticker.lagSmoothing(0)
-
-  // Start every page at the top, and let triggers re-measure the new page.
-  const router = useRouter()
-  router.afterEach(() => {
-    lenis.scrollTo(0, { immediate: true })
-    nextTick(() => ScrollTrigger.refresh())
+  onNuxtReady(async () => {
+    const { default: LenisClass } = await import('lenis')
+    lenis.value = new LenisClass({ lerp: 0.12, smoothWheel: true, autoRaf: true })
   })
 
-  return { provide: { gsap, lenis: lenis as Lenis | null } }
+  // Start every page at the top.
+  useRouter().afterEach(() => {
+    lenis.value?.scrollTo(0, { immediate: true })
+  })
+
+  return { provide: { lenis } }
 })

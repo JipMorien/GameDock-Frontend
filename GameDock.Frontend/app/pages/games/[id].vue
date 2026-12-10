@@ -14,6 +14,25 @@ const { browserLobbies, status } = useLobbies()
 const frame = ref<HTMLIFrameElement | null>(null)
 const reloadKey = ref(0)
 
+// Unity's web template draws a fixed-size canvas (game.screen) centered in
+// the page, with a 38px Unity bar under it. A smaller iframe cuts the sides
+// off. So the iframe gets exactly the build's size (+ the bar), is scaled
+// down to the width of the screen box like a video, and the bar is clipped.
+const UNITY_FOOTER = 38
+const screenBox = ref<HTMLElement | null>(null)
+const scale = ref(1)
+let resizeObserver: ResizeObserver | null = null
+
+onMounted(() => {
+  if (!screenBox.value) return
+  resizeObserver = new ResizeObserver(([entry]) => {
+    if (entry && game.value) scale.value = entry.contentRect.width / game.value.screen.width
+  })
+  resizeObserver.observe(screenBox.value)
+})
+
+onBeforeUnmount(() => resizeObserver?.disconnect())
+
 function openFullscreen() {
   frame.value?.requestFullscreen?.()
 }
@@ -47,15 +66,29 @@ function focusGame() {
         </PageHeader>
 
         <div class="grid gap-8 xl:grid-cols-[1fr_20rem]">
-          <!-- The game, framed like the cabinet on the home page -->
-          <div class="bezel rounded-2xl p-3 sm:p-4">
-            <div class="screen overflow-hidden rounded-xl bg-black" :class="game.aspect">
+          <!-- The game, framed like the cabinet on the home page.
+               Same view-transition-name as its GameTile: the tile you
+               clicked morphs into this frame. -->
+          <div
+            class="bezel self-start rounded-2xl p-3 sm:p-4"
+            :style="{ viewTransitionName: `game-${game.slug}` }"
+          >
+            <div
+              ref="screenBox"
+              class="screen relative overflow-hidden rounded-xl bg-black"
+              :style="{ aspectRatio: `${game.screen.width} / ${game.screen.height}` }"
+            >
               <iframe
                 :key="reloadKey"
                 ref="frame"
                 :src="game.playUrl"
                 :title="game.title"
-                class="h-full w-full border-0"
+                class="game-frame absolute top-0 left-0 border-0"
+                :style="{
+                  width: `${game.screen.width}px`,
+                  height: `${game.screen.height + UNITY_FOOTER}px`,
+                  transform: `scale(${scale})`,
+                }"
                 allow="fullscreen; gamepad"
                 allowfullscreen
                 scrolling="no"
@@ -111,11 +144,11 @@ function focusGame() {
         </div>
 
         <section v-if="others.length" class="mt-20">
-          <h2 class="font-display text-3xl">
+          <h2 v-reveal class="font-display text-3xl">
             More games
           </h2>
           <ul class="mt-8 grid gap-6 md:grid-cols-2">
-            <li v-for="other in others" :key="other.slug">
+            <li v-for="(other, i) in others" :key="other.slug" v-reveal="80 + i * 90">
               <GameTile :game="other" />
             </li>
           </ul>
@@ -147,6 +180,15 @@ function focusGame() {
 
 .screen {
   box-shadow: inset 0 0 0 3px #000;
+}
+
+.game-frame {
+  transform-origin: top left;
+}
+
+/* Fullscreen: the browser sizes the frame to the screen; drop our scaling. */
+.game-frame:fullscreen {
+  transform: none !important;
 }
 
 .panel {

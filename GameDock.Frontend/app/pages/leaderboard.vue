@@ -87,7 +87,7 @@ function getRankIcon(rank: number) {
             {{ place.username }}
           </p>
           <p class="font-pixel text-xs text-muted">
-            {{ place.score.toLocaleString() }}
+            <CountUp :value="place.score" :duration="1400" />
           </p>
           <div
             class="step mt-3 flex w-full items-start justify-center rounded-t-xl pt-4"
@@ -113,8 +113,9 @@ function getRankIcon(rank: number) {
             </thead>
             <tbody>
               <tr
-                v-for="player in leaderboard"
+                v-for="(player, i) in leaderboard"
                 :key="player.rank"
+                v-reveal="Math.min(i, 10) * 40"
                 class="border-b border-[var(--gd-border)] last:border-0 hover:bg-[var(--gd-bg-deep)]/50"
               >
                 <td class="p-4">
@@ -134,7 +135,7 @@ function getRankIcon(rank: number) {
                   </div>
                 </td>
                 <td class="p-4 text-right">
-                  <span class="font-pixel text-xs text-[var(--gd-link)]">{{ player.score.toLocaleString() }}</span>
+                  <span class="font-pixel text-xs text-[var(--gd-link)]"><CountUp :value="player.score" /></span>
                 </td>
                 <td class="hidden p-4 text-right tabular-nums text-muted sm:table-cell">
                   {{ player.games }}

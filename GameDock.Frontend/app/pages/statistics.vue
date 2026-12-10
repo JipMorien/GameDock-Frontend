@@ -108,9 +108,9 @@ const n = (value: number) => value.toLocaleString('en-GB')
             Nothing recorded for you yet. Play a game and your coins, kills and deaths show up here.
           </p>
           <div v-else class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <StatTile label="Coins" :value="n(mine.coins)" icon="i-lucide-coins" />
-            <StatTile label="Kills" :value="n(mine.kills)" icon="i-lucide-swords" />
-            <StatTile label="Deaths" :value="n(mine.deaths)" icon="i-lucide-skull" />
+            <StatTile label="Coins" :value="mine.coins" icon="i-lucide-coins" />
+            <StatTile label="Kills" :value="mine.kills" icon="i-lucide-swords" />
+            <StatTile label="Deaths" :value="mine.deaths" icon="i-lucide-skull" />
             <StatTile label="K/D ratio" :value="mine.kd" icon="i-lucide-target" />
           </div>
         </section>
@@ -124,9 +124,9 @@ const n = (value: number) => value.toLocaleString('en-GB')
             {{ n(playerCount) }} {{ playerCount === 1 ? 'player' : 'players' }} · {{ n(statistics.length) }} recorded entries
           </p>
           <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <StatTile label="Coins" :value="n(totalCoins)" icon="i-lucide-coins" />
-            <StatTile label="Kills" :value="n(totalKills)" icon="i-lucide-swords" />
-            <StatTile label="Deaths" :value="n(totalDeaths)" icon="i-lucide-skull" />
+            <StatTile label="Coins" :value="totalCoins" icon="i-lucide-coins" />
+            <StatTile label="Kills" :value="totalKills" icon="i-lucide-swords" />
+            <StatTile label="Deaths" :value="totalDeaths" icon="i-lucide-skull" />
             <StatTile label="K/D ratio" :value="kdRatio" icon="i-lucide-target" />
           </div>
         </section>
@@ -158,8 +158,9 @@ const n = (value: number) => value.toLocaleString('en-GB')
                 </thead>
                 <tbody>
                   <tr
-                    v-for="stat in visibleRecent"
+                    v-for="(stat, i) in visibleRecent"
                     :key="stat.id"
+                    v-reveal="Math.min(i, 10) * 40"
                     class="border-b border-[var(--gd-border)] last:border-0"
                   >
                     <td class="p-4">

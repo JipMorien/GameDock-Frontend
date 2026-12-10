@@ -3,7 +3,7 @@
 // Plays a single power-on sequence when the page loads (marquee lights up,
 // the screen switches on). Switching games only happens when the player asks.
 import { gsap } from 'gsap'
-import type { Game } from '~/data/games'
+import { bannerImage, type Game } from '~/data/games'
 
 const props = defineProps<{ games: Game[] }>()
 
@@ -79,10 +79,24 @@ onMounted(() => {
           ref="screen"
           class="relative aspect-video origin-center"
         >
+          <!-- Every banner is stacked here and the current one fades in, so
+               switching games crossfades instead of popping, and the next
+               image is already loaded. The first is the page's largest image:
+               it loads first; the others load after the page. -->
           <img
-            :src="current.banner"
-            :alt="`Screenshot of ${current.title}`"
-            class="h-full w-full object-cover"
+            v-for="(game, i) in games"
+            :key="game.slug"
+            :src="bannerImage(game).src"
+            :srcset="bannerImage(game).srcset"
+            sizes="(min-width: 640px) 32rem, calc(100vw - 4rem)"
+            width="1280"
+            height="720"
+            :fetchpriority="i === 0 ? 'high' : 'low'"
+            decoding="async"
+            :alt="i === index ? `Screenshot of ${game.title}` : ''"
+            :aria-hidden="i !== index"
+            class="banner absolute inset-0 h-full w-full object-cover"
+            :class="{ 'is-current': i === index }"
           >
           <div class="scan pointer-events-none absolute inset-0" aria-hidden="true" />
           <div
@@ -159,6 +173,21 @@ onMounted(() => {
 
 .screen-well {
   box-shadow: inset 0 0 0 3px #000, inset 0 0 40px rgba(0, 0, 0, 0.9);
+}
+
+.banner {
+  opacity: 0;
+  transition: opacity 320ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.banner.is-current {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .banner {
+    transition: none;
+  }
 }
 
 .scan {

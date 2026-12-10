@@ -36,12 +36,18 @@ definePageMeta({
               </NuxtLink>
             </div>
 
+            <!-- Always rendered so its space is reserved: the lobby data arrives
+                 after the page loads, and popping in would shift the whole hero. -->
             <p
-              v-if="status === 'ok'"
               class="live mt-10 inline-flex items-center gap-3 rounded-full py-2 pr-5 pl-3 text-[var(--gd-text)]"
+              :class="{ invisible: status !== 'ok' }"
+              :aria-hidden="status !== 'ok'"
             >
               <span class="live-dot" aria-hidden="true" />
-              <span v-if="playersOnline > 0">
+              <span v-if="status !== 'ok'">
+                Checking lobbies
+              </span>
+              <span v-else-if="playersOnline > 0">
                 {{ playersOnline }} {{ playersOnline === 1 ? 'player is' : 'players are' }} in a lobby right now
               </span>
               <span v-else>
@@ -71,27 +77,27 @@ definePageMeta({
       </ScrollVelocity>
     </div>
 
-    <HomeLiveLobbies />
+    <HomeLiveLobbies v-reveal />
 
     <!-- All games -->
     <section class="pb-20">
       <UContainer>
-        <h2 class="font-display text-3xl sm:text-4xl">
+        <h2 v-reveal class="font-display text-3xl sm:text-4xl">
           All games
         </h2>
-        <p class="mt-2 text-[var(--gd-text-muted)]">
+        <p v-reveal="60" class="mt-2 text-[var(--gd-text-muted)]">
           {{ games.length }} {{ games.length === 1 ? 'game' : 'games' }} you can play in your browser, no download needed.
         </p>
 
         <ul class="mt-8 grid gap-6 md:grid-cols-2">
-          <li v-for="game in games" :key="game.slug">
+          <li v-for="(game, i) in games" :key="game.slug" v-reveal="120 + i * 90">
             <GameTile :game="game" />
           </li>
         </ul>
       </UContainer>
     </section>
 
-    <HomeLatestPosts />
+    <HomeLatestPosts v-reveal />
   </div>
 </template>
 

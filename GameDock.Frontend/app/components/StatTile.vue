@@ -8,7 +8,7 @@ defineProps<{
 </script>
 
 <template>
-  <div class="stat-card flex items-center gap-4 rounded-2xl p-5">
+  <div class="stat-card gd-lift flex items-center gap-4 rounded-2xl p-5">
     <span v-if="icon" class="icon grid size-11 shrink-0 place-items-center rounded-xl">
       <UIcon :name="icon" class="size-5" />
     </span>
@@ -17,7 +17,10 @@ defineProps<{
         {{ label }}
       </p>
       <p class="font-display text-2xl leading-tight tabular-nums">
-        {{ value }}
+        <CountUp v-if="typeof value === 'number'" :value="value" />
+        <template v-else>
+          {{ value }}
+        </template>
       </p>
     </div>
   </div>

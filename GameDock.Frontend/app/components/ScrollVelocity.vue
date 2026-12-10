@@ -20,14 +20,35 @@ let direction = 1
 let smoothedVelocity = 0
 let lastScroll = 0
 let tick: ((time: number, deltaMs: number) => void) | null = null
+let copyWidth = 0
+let resizeObserver: ResizeObserver | null = null
+let intersectionObserver: IntersectionObserver | null = null
+let visible = true
 
 onMounted(() => {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !track.value) return
 
   lastScroll = window.scrollY
 
+  // Measure only when the size changes. Reading scrollWidth every frame right
+  // after moving the track would force a full layout on every frame.
+  const measure = () => { copyWidth = (track.value?.scrollWidth ?? 0) / COPIES }
+  measure()
+  resizeObserver = new ResizeObserver(measure)
+  resizeObserver.observe(track.value)
+
+  // No work at all while the band is scrolled out of view.
+  intersectionObserver = new IntersectionObserver(([entry]) => {
+    visible = !!entry?.isIntersecting
+  })
+  intersectionObserver.observe(track.value)
+
   tick = (_time, deltaMs) => {
     if (!track.value) return
+    if (!visible) {
+      lastScroll = window.scrollY
+      return
+    }
     const dt = Math.min(deltaMs, 50) / 1000
 
     const scroll = window.scrollY
@@ -42,10 +63,9 @@ onMounted(() => {
     x += props.baseVelocity * direction * boost * dt
 
     // Wrap around one copy, so the band loops without a seam.
-    const copyWidth = track.value.scrollWidth / COPIES
     if (copyWidth > 0) x = ((x % copyWidth) - copyWidth) % copyWidth
 
-    gsap.set(track.value, { x })
+    track.value.style.transform = `translate3d(${x}px, 0, 0)`
   }
 
   gsap.ticker.add(tick)
@@ -53,6 +73,8 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   if (tick) gsap.ticker.remove(tick)
+  resizeObserver?.disconnect()
+  intersectionObserver?.disconnect()
 })
 </script>
 

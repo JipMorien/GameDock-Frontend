@@ -183,3 +183,104 @@ body {
   outline: 3px solid var(--gd-link);
   outline-offset: 3px;
 }
+
+/* ------------------------------------------------------------------ */
+/* Motion. Everything here only animates transform and opacity, which  */
+/* the browser can do on the GPU without re-laying-out the page.        */
+/* ------------------------------------------------------------------ */
+
+:root {
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Page changes (View Transitions, see nuxt.config). The old page fades
+   out quickly, the new one rises in. The header has its own name, so it
+   stays put instead of fading with the page. */
+::view-transition-old(root) {
+  animation: 140ms cubic-bezier(0.4, 0, 1, 1) both gd-page-out;
+}
+
+::view-transition-new(root) {
+  animation: 340ms var(--ease-out-expo) 40ms both gd-page-in;
+}
+
+/* The header is its own layer, so it stays still while pages change.
+   (Global on purpose: scoped styles in the layout don't reach UHeader.) */
+.site-header {
+  view-transition-name: site-header;
+}
+
+/* Named elements (the game tile -> game screen morph) */
+::view-transition-group(*) {
+  animation-duration: 420ms;
+  animation-timing-function: var(--ease-out-expo);
+}
+
+@keyframes gd-page-out {
+  to { opacity: 0; transform: translateY(-8px); }
+}
+
+@keyframes gd-page-in {
+  from { opacity: 0; transform: translateY(14px); }
+}
+
+/* In-page transitions (the games filter) move only the named tiles. */
+html[data-vt='in-page']::view-transition-old(root),
+html[data-vt='in-page']::view-transition-new(root) {
+  animation: none;
+}
+
+/* v-reveal: fades and rises in the first time it scrolls into view. */
+.reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition:
+    opacity 600ms var(--ease-out-expo) var(--reveal-delay, 0ms),
+    transform 800ms var(--ease-out-expo) var(--reveal-delay, 0ms);
+}
+
+.reveal.is-revealed {
+  opacity: 1;
+  transform: none;
+}
+
+/* Cards that lift a little under the mouse. Uses `translate` so it adds
+   to any transform the element already has (like v-reveal). */
+.gd-lift {
+  transition: translate 300ms var(--ease-out-expo);
+}
+
+@media (hover: hover) {
+  .gd-lift:hover {
+    translate: 0 -4px;
+  }
+}
+
+/* Heart "pop" when you like something */
+.gd-pop {
+  animation: gd-pop 420ms var(--ease-out-expo);
+}
+
+@keyframes gd-pop {
+  0% { transform: scale(1); }
+  30% { transform: scale(1.35); }
+  100% { transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+
+  .reveal,
+  .gd-lift,
+  .gd-pop {
+    transition: none;
+    animation: none;
+    opacity: 1;
+    transform: none;
+    translate: none;
+  }
+}

@@ -20,6 +20,28 @@ const shown = computed(() => games.filter(game =>
   || (active.value === 'online' && game.online)
   || (active.value === 'solo' && !game.online),
 ))
+
+// Changing the filter runs as a View Transition: every tile has its own
+// view-transition-name, so the browser glides tiles to their new place and
+// fades the ones that come and go. `data-vt` keeps the rest of the page still.
+function setFilter(value: Filter) {
+  if (value === active.value) return
+
+  const startViewTransition = document.startViewTransition?.bind(document)
+  if (!startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    active.value = value
+    return
+  }
+
+  document.documentElement.dataset.vt = 'in-page'
+  const transition = startViewTransition(async () => {
+    active.value = value
+    await nextTick()
+  })
+  transition.finished.finally(() => {
+    delete document.documentElement.dataset.vt
+  })
+}
 </script>
 
 <template>
@@ -38,7 +60,7 @@ const shown = computed(() => games.filter(game =>
           class="chip gd-focus rounded-full px-4 py-2 font-bold"
           :class="active === filter.value ? 'chip--on' : ''"
           :aria-pressed="active === filter.value"
-          @click="active = filter.value"
+          @click="setFilter(filter.value)"
         >
           {{ filter.label }}
         </button>
@@ -54,7 +76,7 @@ const shown = computed(() => games.filter(game =>
         No games in this category yet.
       </p>
 
-      <aside class="dev mt-16 grid gap-6 rounded-2xl p-8 md:grid-cols-[1fr_auto] md:items-center">
+      <aside v-reveal class="dev mt-16 grid gap-6 rounded-2xl p-8 md:grid-cols-[1fr_auto] md:items-center">
         <div>
           <h2 class="font-display text-2xl">
             Made a browser game?
@@ -81,7 +103,8 @@ const shown = computed(() => games.filter(game =>
   color: var(--gd-text);
 }
 
-.chip--on {
+.chip--on,
+.chip--on:hover {
   background: var(--gd-text);
   color: var(--gd-bg-deep);
   box-shadow: none;

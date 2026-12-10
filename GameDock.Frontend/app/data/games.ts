@@ -5,12 +5,23 @@ export interface Game {
   tagline: string
   description: string
   banner: string
+  /**
+   * Optional transparent logo (PNG/WebP/SVG) shown over the art on game
+   * cards, Steam-store style. Without one, the title is drawn as a wordmark.
+   */
+  logo?: string
+  /** CSS object-position: which part of the art cards should show */
+  bannerFocus?: string
   /** Where the web build lives on games.gamedoc.tech */
   playUrl: string
   /** Online multiplayer: shows a "live" marker */
   online: boolean
-  /** Tailwind aspect class for the game screen */
-  aspect: string
+  /**
+   * The canvas size the Unity build is exported at (see its index.html).
+   * The game page renders the build at exactly this size and scales it to
+   * fit, so nothing is cut off.
+   */
+  screen: { width: number, height: number }
   controls: { keys: string[], action: string }[]
 }
 
@@ -24,7 +35,7 @@ export const games: Game[] = [
     banner: '/banners/MultiplayerShooter.png',
     playUrl: 'https://games.gamedoc.tech/mpshooter/index.html',
     online: true,
-    aspect: 'aspect-video',
+    screen: { width: 1280, height: 720 },
     controls: [
       { keys: ['W', 'A', 'S', 'D'], action: 'Move' },
       { keys: ['Shift'], action: 'Sprint' },
@@ -46,7 +57,7 @@ export const games: Game[] = [
     banner: '/banners/ABlindStep.png',
     playUrl: 'https://games.gamedoc.tech/a-blind-step/index.html',
     online: false,
-    aspect: 'aspect-video',
+    screen: { width: 960, height: 600 },
     controls: [
       { keys: ['W', 'A', 'S', 'D'], action: 'Move' },
       { keys: ['Space'], action: 'Jump' },
@@ -56,4 +67,17 @@ export const games: Game[] = [
 
 export function findGame(slug: string) {
   return games.find(game => game.slug === slug)
+}
+
+/**
+ * Responsive WebP versions of a game's banner, for <img src/srcset>.
+ * They sit next to the PNG as `<name>-640.webp` and `<name>-1280.webp`;
+ * re-export them whenever the PNG changes.
+ */
+export function bannerImage(game: Game) {
+  const base = game.banner.replace(/\.png$/, '')
+  return {
+    src: `${base}-1280.webp`,
+    srcset: `${base}-640.webp 640w, ${base}-1280.webp 1280w`,
+  }
 }

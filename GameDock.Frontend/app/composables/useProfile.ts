@@ -13,7 +13,7 @@ export const useProfile = (userId?: number) => {
     const user = computed<PlayerProfile>(() => ({
         userId: profile.value?.userId,
         username: profile.value?.userName ?? 'Unknown player',
-        avatar: `/avatars/avatar-${profile.value?.avatarId ?? 1}.png`,
+        avatar: `/avatars/avatar-${profile.value?.avatarId ?? 1}.webp`,
         bio: profile.value?.bio ?? '',
         memberSince: profile.value?.createdAt ?? '',
     }))
