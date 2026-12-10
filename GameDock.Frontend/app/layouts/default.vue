@@ -19,7 +19,7 @@ const registerModalOpen = ref(false)
 const profile = ref<BackendProfile | null>(null)
 
 const avatarUrl = computed(() => {
-  return `/avatars/avatar-${profile.value?.avatarId ?? 1}.png`
+  return `/avatars/avatar-${profile.value?.avatarId ?? 1}.webp`
 })
 
 const navItems = computed<NavigationMenuItem[]>(() => [
@@ -87,18 +87,16 @@ const userMenuItems = [
 
 <template>
   <div>
-    <UHeader class="border-b border-[var(--arcade-neon-cyan)]/20 bg-[var(--arcade-darker)]">
+    <UHeader class="site-header border-b-0 bg-[var(--gd-bg-deep)]/90 backdrop-blur">
+      <!-- UHeader already wraps the title in a link to "/"; a second link
+           inside it is invalid HTML and breaks hydration. -->
       <template #title>
-        <NuxtLink to="/" class="flex items-center gap-3">
-          <div class="relative">
-            <UIcon name="i-lucide-joystick" class="size-8 text-[var(--arcade-neon-pink)]" />
-            <div class="absolute -inset-1 bg-[var(--arcade-neon-pink)]/20 blur-md rounded-full -z-10" />
-          </div>
-
-          <span class="font-pixel text-sm text-[var(--arcade-neon-cyan)] neon-text-cyan hidden sm:block">
-            GAMEDOCK
+        <span class="logo flex items-center gap-2.5 rounded-md">
+          <span class="logo-coin" aria-hidden="true" />
+          <span class="font-display text-xl text-[var(--gd-accent)]">
+            GameDock
           </span>
-        </NuxtLink>
+        </span>
       </template>
 
       <UNavigationMenu :items="navItems" class="hidden lg:flex" />
@@ -112,7 +110,7 @@ const userMenuItems = [
                     :src="avatarUrl"
                     :alt="profile?.userName ?? 'Player Avatar'"
                     size="sm"
-                    class="ring-2 ring-[var(--arcade-neon-cyan)]"
+                    class="ring-2 ring-[var(--gd-accent)]"
                 />
               </UButton>
             </UDropdownMenu>
@@ -120,16 +118,16 @@ const userMenuItems = [
 
           <template v-else>
             <UButton
-                label="Sign In"
+                label="Sign in"
                 color="neutral"
                 variant="ghost"
-                class="font-retro text-lg"
+                class="font-bold"
                 @click="loginModalOpen = true"
             />
 
             <UButton
                 label="Join"
-                class="font-retro text-lg bg-[var(--arcade-neon-pink)] hover:bg-[var(--arcade-neon-pink)]/80 text-white arcade-btn"
+                class="join-btn rounded-full px-4 font-bold text-[var(--gd-bg-deep)]"
                 @click="registerModalOpen = true"
             />
           </template>
@@ -145,13 +143,13 @@ const userMenuItems = [
       </template>
     </UHeader>
 
-    <UMain class="bg-[var(--arcade-dark)] min-h-screen">
+    <UMain class="min-h-screen bg-[var(--gd-bg)]">
       <slot />
     </UMain>
 
-    <UFooter class="border-t border-[var(--arcade-neon-cyan)]/20 bg-[var(--arcade-darker)]">
+    <UFooter class="border-t border-[var(--ui-border)] bg-[var(--gd-bg-deep)]">
       <template #left>
-        <p class="text-muted text-sm font-retro">
+        <p class="text-sm text-[var(--gd-text-muted)]">
           &copy; {{ new Date().getFullYear() }} GameDock. All rights reserved.
         </p>
       </template>
@@ -179,11 +177,13 @@ const userMenuItems = [
 
     <UModal
         v-model:open="loginModalOpen"
-        title="Welcome Back, Player!"
-        :ui="{ title: 'font-pixel text-sm text-center text-[var(--arcade-neon-cyan)]' }"
+        title="Welcome back"
+        description="Sign in to post on the forum, add friends and see your statistics."
+        :ui="{ title: 'font-display text-xl', description: 'text-[var(--gd-text-muted)]' }"
     >
       <template #body>
-        <LoginForm
+        <!-- Lazy: the form (and zod) only load when the modal opens -->
+        <LazyLoginForm
             @success="handleAuthSuccess"
             @switch-to-register="loginModalOpen = false; registerModalOpen = true"
         />
@@ -192,11 +192,12 @@ const userMenuItems = [
 
     <UModal
         v-model:open="registerModalOpen"
-        title="Create Your Player"
-        :ui="{ title: 'font-pixel text-sm text-center text-[var(--arcade-neon-pink)]' }"
+        title="Create your account"
+        description="Free, and all you need is an email address."
+        :ui="{ title: 'font-display text-xl', description: 'text-[var(--gd-text-muted)]' }"
     >
       <template #body>
-        <RegisterForm
+        <LazyRegisterForm
             @success="handleAuthSuccess"
             @switch-to-login="registerModalOpen = false; loginModalOpen = true"
         />
@@ -204,3 +205,37 @@ const userMenuItems = [
     </UModal>
   </div>
 </template>
+<style scoped>
+/* A thin gold "marquee" line under the header instead of a neon border */
+.site-header {
+  box-shadow: 0 1px 0 rgb(var(--gd-accent-rgb) / 0.35);
+}
+
+/* The logo mark: an arcade token */
+.logo-coin {
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 999px;
+  background: radial-gradient(circle at 35% 30%, var(--gd-accent-hi), var(--gd-accent) 55%, var(--gd-accent-lo));
+  box-shadow: inset 0 0 0 3px rgb(var(--gd-bg-deep-rgb) / 0.35);
+}
+
+.join-btn {
+  background: var(--gd-accent);
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.25);
+}
+
+.join-btn:hover {
+  background: var(--gd-accent-hi);
+}
+
+/* Nuxt UI navigation: cream text, gold for the page you are on */
+:deep(nav a) {
+  color: var(--gd-text-muted);
+}
+
+:deep(nav a:hover),
+:deep(nav a[aria-current='page']) {
+  color: var(--gd-accent);
+}
+</style>

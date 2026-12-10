@@ -3,17 +3,8 @@ definePageMeta({
   title: 'Leaderboard',
 })
 
-const timeFilter = ref('all')
-
-const timeOptions = [
-  { label: 'All Time', value: 'all' },
-  { label: 'This Week', value: 'week' },
-  { label: 'Today', value: 'today' },
-]
-
 const {
   leaderboard,
-  currentUserRank,
   pending,
   error
 } = await useLeaderboard()
@@ -27,9 +18,9 @@ const hasPodium = computed(() =>
 )
 
 function getRankStyle(rank: number) {
-  if (rank === 1) return 'text-[var(--arcade-neon-yellow)] neon-text-cyan'
-  if (rank === 2) return 'text-gray-300'
-  if (rank === 3) return 'text-amber-600'
+  if (rank === 1) return 'text-[var(--medal-gold)]'
+  if (rank === 2) return 'text-[var(--medal-silver)]'
+  if (rank === 3) return 'text-[var(--medal-bronze)]'
   return 'text-muted'
 }
 
@@ -42,252 +33,153 @@ function getRankIcon(rank: number) {
 </script>
 
 <template>
-  <div class="min-h-screen py-8">
-    <UContainer>
-      <!-- Header -->
-      <div class="text-center mb-8">
-        <h1 class="font-pixel text-2xl text-[var(--arcade-neon-cyan)] neon-text-cyan mb-2">
-          LEADERBOARD
-        </h1>
+  <div class="min-h-screen pb-24 text-[var(--gd-text)]">
+    <UContainer class="max-w-4xl">
+      <PageHeader
+        title="Leaderboard"
+        description="The best players on GameDock. Play games to earn a place."
+      />
 
-        <p class="font-retro text-xl text-muted">
-          Top players worldwide
-        </p>
-      </div>
+      <p v-if="pending" class="text-muted">
+        Loading the leaderboard…
+      </p>
 
-      <!-- Filters -->
-      <div class="flex justify-center mb-8">
-        <div class="inline-flex rounded-lg p-1 bg-black/30 border border-[var(--arcade-neon-cyan)]/20">
-          <UButton
-              v-for="option in timeOptions"
-              :key="option.value"
-              :variant="timeFilter === option.value ? 'solid' : 'ghost'"
-              :class="[
-              'font-retro',
-              timeFilter === option.value
-                ? 'bg-[var(--arcade-neon-cyan)] text-black'
-                : ''
-            ]"
-              @click="timeFilter = option.value"
-          >
-            {{ option.label }}
-          </UButton>
-        </div>
-      </div>
+      <p v-if="error" class="text-[var(--gd-accent-hi)]">
+        The leaderboard could not be loaded. Refresh the page to try again.
+      </p>
 
-      <!-- Loading -->
       <div
-          v-if="pending"
-          class="text-center font-retro text-muted mb-4"
+        v-if="!pending && !error && leaderboard.length === 0"
+        class="game-container rounded-2xl p-8"
       >
-        Loading leaderboard...
+        <p class="font-display text-xl">Nobody on the board yet</p>
+        <p class="mt-2 text-muted">Play a game and your score will show up here.</p>
+        <UButton to="/games" class="mt-5 rounded-full px-5 font-bold">
+          Browse games
+        </UButton>
       </div>
 
-      <!-- Error -->
-      <div
-          v-if="error"
-          class="text-center font-retro text-red-500 mb-4"
+      <!-- Podium: the top three on a stage -->
+      <ol
+        v-if="hasPodium && firstPlace && secondPlace && thirdPlace"
+        class="podium mb-12 grid grid-cols-3 items-end gap-3 sm:gap-6"
       >
-        Could not load leaderboard.
-      </div>
-
-      <!-- Podium -->
-      <div
-          v-if="hasPodium && firstPlace && secondPlace && thirdPlace"
-          class="flex justify-center items-end gap-4 mb-8"
-      >
-        <!-- 2nd -->
-        <div class="text-center">
-          <UAvatar
-              :src="secondPlace.avatar"
-              :alt="secondPlace.username"
-              size="xl"
-              class="ring-4 ring-gray-400 mb-2"
-          />
-
-          <p class="font-pixel text-xs text-gray-300 mb-1">
-            {{ secondPlace.username }}
-          </p>
-
-          <div class="bg-gray-700 rounded-t-lg px-6 py-8">
-            <p class="font-pixel text-2xl text-gray-300">
-              2
-            </p>
-          </div>
-        </div>
-
-        <!-- 1st -->
-        <div class="text-center">
+        <li
+          v-for="place in [secondPlace, firstPlace, thirdPlace]"
+          :key="place.rank"
+          class="flex flex-col items-center text-center"
+        >
           <div class="relative">
-            <UAvatar
-                :src="firstPlace.avatar"
-                :alt="firstPlace.username"
-                size="2xl"
-                class="ring-4 ring-[var(--arcade-neon-yellow)] pulse-glow mb-2"
-            />
-
             <UIcon
-                name="i-lucide-crown"
-                class="absolute -top-4 left-1/2 -translate-x-1/2 size-8 text-[var(--arcade-neon-yellow)]"
+              v-if="place.rank === 1"
+              name="i-lucide-crown"
+              class="absolute -top-6 left-1/2 size-7 -translate-x-1/2 text-[var(--medal-gold)]"
+            />
+            <UAvatar
+              :src="place.avatar"
+              :alt="place.username"
+              :size="place.rank === 1 ? '2xl' : 'xl'"
+              class="ring-4"
+              :class="place.rank === 1 ? 'ring-[var(--medal-gold)]' : place.rank === 2 ? 'ring-[var(--medal-silver)]' : 'ring-[var(--medal-bronze)]'"
             />
           </div>
-
-          <p class="font-pixel text-xs text-[var(--arcade-neon-yellow)] mb-1">
-            {{ firstPlace.username }}
+          <p class="mt-3 max-w-full truncate font-bold">
+            {{ place.username }}
           </p>
-
-          <div class="bg-[var(--arcade-neon-yellow)]/20 border-2 border-[var(--arcade-neon-yellow)] rounded-t-lg px-8 py-12">
-            <p class="font-pixel text-3xl text-[var(--arcade-neon-yellow)]">
-              1
-            </p>
-          </div>
-        </div>
-
-        <!-- 3rd -->
-        <div class="text-center">
-          <UAvatar
-              :src="thirdPlace.avatar"
-              :alt="thirdPlace.username"
-              size="xl"
-              class="ring-4 ring-amber-600 mb-2"
-          />
-
-          <p class="font-pixel text-xs text-amber-600 mb-1">
-            {{ thirdPlace.username }}
+          <p class="font-pixel text-xs text-muted">
+            <CountUp :value="place.score" :duration="1400" />
           </p>
-
-          <div class="bg-amber-900/50 rounded-t-lg px-6 py-6">
-            <p class="font-pixel text-2xl text-amber-600">
-              3
-            </p>
+          <div
+            class="step mt-3 flex w-full items-start justify-center rounded-t-xl pt-4"
+            :class="`step--${place.rank}`"
+          >
+            <span class="font-display text-4xl" :class="getRankStyle(place.rank)">{{ place.rank }}</span>
           </div>
-        </div>
-      </div>
+        </li>
+      </ol>
 
-      <!-- Leaderboard Table -->
-      <div class="game-container rounded-lg overflow-hidden">
+      <!-- Full table -->
+      <div v-if="leaderboard.length" class="game-container overflow-hidden rounded-2xl">
         <div class="overflow-x-auto">
           <table class="w-full">
             <thead>
-            <tr class="border-b border-[var(--arcade-neon-cyan)]/20">
-              <th class="font-pixel text-xs text-muted p-4 text-left">
-                RANK
-              </th>
-
-              <th class="font-pixel text-xs text-muted p-4 text-left">
-                PLAYER
-              </th>
-
-              <th class="font-pixel text-xs text-muted p-4 text-right">
-                SCORE
-              </th>
-
-              <th class="font-pixel text-xs text-muted p-4 text-right hidden sm:table-cell">
-                GAMES
-              </th>
-
-              <th class="font-pixel text-xs text-muted p-4 text-right hidden md:table-cell">
-                WIN RATE
-              </th>
-            </tr>
+              <tr class="border-b border-[var(--gd-border)] text-left text-sm text-muted">
+                <th class="p-4 font-bold">Rank</th>
+                <th class="p-4 font-bold">Player</th>
+                <th class="p-4 text-right font-bold">Score</th>
+                <th class="hidden p-4 text-right font-bold sm:table-cell">Games</th>
+                <th class="hidden p-4 text-right font-bold md:table-cell">Win rate</th>
+              </tr>
             </thead>
-
             <tbody>
-            <tr
-                v-for="player in leaderboard"
+              <tr
+                v-for="(player, i) in leaderboard"
                 :key="player.rank"
-                class="border-b border-[var(--arcade-neon-cyan)]/10 hover:bg-[var(--arcade-neon-cyan)]/5 transition-colors"
-            >
-              <td class="p-4">
-                <div class="flex items-center gap-2">
-                  <UIcon
+                v-reveal="Math.min(i, 10) * 40"
+                class="border-b border-[var(--gd-border)] last:border-0 hover:bg-[var(--gd-bg-deep)]/50"
+              >
+                <td class="p-4">
+                  <div class="flex items-center gap-2">
+                    <UIcon
                       v-if="getRankIcon(player.rank)"
                       :name="getRankIcon(player.rank)!"
                       :class="['size-5', getRankStyle(player.rank)]"
-                  />
-
-                  <span :class="['font-pixel text-sm', getRankStyle(player.rank)]">
-                      #{{ player.rank }}
-                    </span>
-                </div>
-              </td>
-
-              <td class="p-4">
-                <div class="flex items-center gap-3">
-                  <UAvatar
-                      :src="player.avatar"
-                      :alt="player.username"
-                      size="sm"
-                  />
-
-                  <span class="font-retro text-lg text-white">
-                      {{ player.username }}
-                    </span>
-                </div>
-              </td>
-
-              <td class="p-4 text-right">
-                  <span class="font-retro text-lg text-[var(--arcade-neon-cyan)]">
-                    {{ player.score.toLocaleString() }}
-                  </span>
-              </td>
-
-              <td class="p-4 text-right hidden sm:table-cell">
-                  <span class="font-retro text-lg text-muted">
-                    {{ player.games }}
-                  </span>
-              </td>
-
-              <td class="p-4 text-right hidden md:table-cell">
-                  <span class="font-retro text-lg text-[var(--arcade-neon-pink)]">
-                    {{ player.winRate }}%
-                  </span>
-              </td>
-            </tr>
+                    />
+                    <span :class="['font-display', getRankStyle(player.rank)]">{{ player.rank }}</span>
+                  </div>
+                </td>
+                <td class="p-4">
+                  <div class="flex items-center gap-3">
+                    <UAvatar :src="player.avatar" :alt="player.username" size="sm" />
+                    <span class="font-bold">{{ player.username }}</span>
+                  </div>
+                </td>
+                <td class="p-4 text-right">
+                  <span class="font-pixel text-xs text-[var(--gd-link)]"><CountUp :value="player.score" /></span>
+                </td>
+                <td class="hidden p-4 text-right tabular-nums text-muted sm:table-cell">
+                  {{ player.games }}
+                </td>
+                <td class="hidden p-4 text-right tabular-nums md:table-cell">
+                  {{ player.winRate }}%
+                </td>
+              </tr>
             </tbody>
           </table>
-        </div>
-      </div>
-
-      <!-- Current User -->
-      <div class="mt-8 game-container rounded-lg p-4 border-2 border-[var(--arcade-neon-pink)]">
-        <p class="font-pixel text-xs text-[var(--arcade-neon-pink)] mb-2">
-          YOUR POSITION
-        </p>
-
-        <div class="flex items-center justify-between">
-          <div class="flex items-center gap-4">
-            <span class="font-pixel text-lg text-muted">
-              #{{ currentUserRank.rank }}
-            </span>
-
-            <UAvatar
-                :src="currentUserRank.avatar"
-                :alt="currentUserRank.username"
-                size="sm"
-                class="ring-2 ring-[var(--arcade-neon-pink)]"
-            />
-
-            <span class="font-retro text-lg text-white">
-              {{ currentUserRank.username }}
-            </span>
-          </div>
-
-          <div class="flex items-center gap-6">
-            <span class="font-retro text-lg text-[var(--arcade-neon-cyan)]">
-              {{ currentUserRank.score.toLocaleString() }}
-            </span>
-
-            <span class="font-retro text-lg text-muted hidden sm:block">
-              {{ currentUserRank.games }} games
-            </span>
-
-            <span class="font-retro text-lg text-[var(--arcade-neon-pink)] hidden md:block">
-              {{ currentUserRank.winRate }}%
-            </span>
-          </div>
         </div>
       </div>
     </UContainer>
   </div>
 </template>
+
+<style scoped>
+.podium {
+  --medal-gold: #ffc94d;
+  --medal-silver: #c9d3e6;
+  --medal-bronze: #d98a52;
+}
+
+.step {
+  background: var(--gd-bg-raised);
+  box-shadow: 0 0 0 2px var(--gd-border);
+}
+
+.step--1 {
+  height: 9rem;
+  box-shadow: 0 0 0 2px var(--medal-gold);
+}
+
+.step--2 {
+  height: 6.5rem;
+}
+
+.step--3 {
+  height: 5rem;
+}
+
+table {
+  --medal-gold: #ffc94d;
+  --medal-silver: #c9d3e6;
+  --medal-bronze: #d98a52;
+}
+</style>

@@ -9,15 +9,21 @@ interface BackendStatistic {
 export const useStatistics = async () => {
     const api = useApi()
     
+    // /statistics needs the login token, which only exists in the browser
+    // (localStorage), so never fetch during server rendering.
     const {
         data,
-        pending,
+        status,
         error,
         refresh
     } = await useAsyncData(
         'statistics',
-        () => api<BackendStatistic[]>('/statistics')
+        () => api<BackendStatistic[]>('/statistics'),
+        { server: false }
     )
+
+    // 'idle' = not started yet (first paint after a full page load): treat as loading.
+    const pending = computed(() => status.value === 'idle' || status.value === 'pending')
 
     const statistics = computed(() => {
         if (!data.value) return []
@@ -54,6 +60,25 @@ export const useStatistics = async () => {
         return (totalKills.value / totalDeaths.value).toFixed(2)
     })
 
+    // The API returns every player's entries; this sums one player's.
+    function totalsFor(userId: MaybeRefOrGetter<number | null | undefined>) {
+        return computed(() => {
+            const id = toValue(userId)
+            const own = id == null ? [] : statistics.value.filter(s => s.userId === id)
+            const sum = (type: number) => own.filter(s => s.type === type).reduce((total, s) => total + s.value, 0)
+            const kills = sum(2)
+            const deaths = sum(3)
+
+            return {
+                entries: own.length,
+                coins: sum(1),
+                kills,
+                deaths,
+                kd: deaths === 0 ? kills.toString() : (kills / deaths).toFixed(2),
+            }
+        })
+    }
+
     async function addStatistic(
         statisticType: number,
         value: number
@@ -80,6 +105,7 @@ export const useStatistics = async () => {
         kdRatio,
         pending,
         error,
+        totalsFor,
         addStatistic
     }
 }

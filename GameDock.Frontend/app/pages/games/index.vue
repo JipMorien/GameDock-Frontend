@@ -1,96 +1,123 @@
 <script setup lang="ts">
+import { games } from '~/data/games'
+
 definePageMeta({
   title: 'Games',
 })
 
-const games = [
-  {
-    slug: 'a-blind-step',
-    title: 'A Blind Step',
-    description:
-        'A Blind Step is a puzzle platformer that makes you navigate tricky situations in the dark. Can you find your way out?',
-    iframeUrl: '/games/a-blind-step/index.html',
-    controls: [
-      'Use WASD to move around',
-      'Use the space bar to jump',
-      'Play in fullscreen for the best experience!',],
-    image: "/banners/ABlindStep.png"
-  },
-  {
-    slug: 'southpark',
-    title: 'South Park',
-    description: 'South Park Go is a fun and quirky platformer thats here to make you laugh. Can you hold your blatter?',
-    iframeUrl: '/games/southpark/index.html',
-    controls: [
-      'Use WASD to move around',
-      'Use the space bar to jump',
-      'Play in fullscreen for the best experience!',],
-    image: '/banners/southparkgo.png',
-  },
-  {
-    slug: 'mpshooter',
-    title: 'Multiplayer Shooter',
-    description: 'Multiplayer Shooter is a fast online arena shooter. Join a lobby, pick your weapon and outplay up to seven other players.',
-    iframeUrl: '/games/mpshooter/index.html',
-    controls: [
-      'Use WASD to move and Shift to sprint',
-      'Aim with the mouse, left-click to shoot, right-click to aim down sights',
-      'Press R to reload and 1 / 2 to switch weapons',
-      'Hold Tab for the scoreboard, Esc for the menu',
-      'Join a lobby from the server list to play online',
-    ],
-    image: '/banners/MultiplayerShooter.png',
-  },
+type Filter = 'all' | 'online' | 'solo'
+
+const filters: { value: Filter, label: string }[] = [
+  { value: 'all', label: 'All games' },
+  { value: 'online', label: 'Online multiplayer' },
+  { value: 'solo', label: 'Single player' },
 ]
+
+const active = ref<Filter>('all')
+
+const shown = computed(() => games.filter(game =>
+  active.value === 'all'
+  || (active.value === 'online' && game.online)
+  || (active.value === 'solo' && !game.online),
+))
+
+// Changing the filter runs as a View Transition: every tile has its own
+// view-transition-name, so the browser glides tiles to their new place and
+// fades the ones that come and go. `data-vt` keeps the rest of the page still.
+function setFilter(value: Filter) {
+  if (value === active.value) return
+
+  const startViewTransition = document.startViewTransition?.bind(document)
+  if (!startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    active.value = value
+    return
+  }
+
+  document.documentElement.dataset.vt = 'in-page'
+  const transition = startViewTransition(async () => {
+    active.value = value
+    await nextTick()
+  })
+  transition.finished.finally(() => {
+    delete document.documentElement.dataset.vt
+  })
+}
 </script>
 
 <template>
-  <div class="min-h-screen py-8">
+  <div class="min-h-screen pb-24 text-[var(--gd-text)]">
     <UContainer>
-      <div class="text-center mb-10">
-        <h1 class="font-pixel text-2xl text-[var(--arcade-neon-blue)] neon-text-blue mb-2">
-          GAMES
-        </h1>
-        <p class="font-retro text-xl text-muted">
-          Choose a game and start playing
-        </p>
-      </div>
+      <PageHeader
+        title="Games"
+        description="Every game runs in your browser. Pick one and you are playing in seconds."
+      />
 
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        <NuxtLink
-            v-for="game in games"
-            :key="game.slug"
-            :to="`/games/${game.slug}`"
-            class="group"
+      <div class="flex flex-wrap gap-2" role="group" aria-label="Filter games">
+        <button
+          v-for="filter in filters"
+          :key="filter.value"
+          type="button"
+          class="chip gd-focus rounded-full px-4 py-2 font-bold"
+          :class="active === filter.value ? 'chip--on' : ''"
+          :aria-pressed="active === filter.value"
+          @click="setFilter(filter.value)"
         >
-          <UCard
-              class="h-full transition-transform duration-200 group-hover:scale-[1.02]"
-          >
-            <div class="aspect-video bg-black/40 rounded-lg overflow-hidden mb-4">
-              <img
-                  :src="game.image"
-                  :alt="game.title"
-                  class="w-full h-full object-cover"
-              >
-            </div>
-
-            <h2 class="font-pixel text-lg text-[var(--arcade-neon-pink)] mb-2">
-              {{ game.title }}
-            </h2>
-
-            <p class="font-retro text-muted mb-4">
-              {{ game.description }}
-            </p>
-
-            <UButton
-                label="Play game"
-                icon="i-lucide-gamepad-2"
-                color="primary"
-                block
-            />
-          </UCard>
-        </NuxtLink>
+          {{ filter.label }}
+        </button>
       </div>
+
+      <ul class="mt-8 grid gap-6 md:grid-cols-2">
+        <li v-for="game in shown" :key="game.slug">
+          <GameTile :game="game" />
+        </li>
+      </ul>
+
+      <p v-if="!shown.length" class="mt-8 text-[var(--gd-text-muted)]">
+        No games in this category yet.
+      </p>
+
+      <aside v-reveal class="dev mt-16 grid gap-6 rounded-2xl p-8 md:grid-cols-[1fr_auto] md:items-center">
+        <div>
+          <h2 class="font-display text-2xl">
+            Made a browser game?
+          </h2>
+          <p class="mt-2 max-w-[55ch] text-[var(--gd-text-muted)]">
+            GameDock hosts web builds from Unity, Godot and plain HTML5. Tell us about your game in the forum and we will help you get it on the site.
+          </p>
+        </div>
+        <NuxtLink to="/forum" class="dev-btn gd-focus rounded-full px-6 py-3 text-center font-bold">
+          Post your game in the forum
+        </NuxtLink>
+      </aside>
     </UContainer>
   </div>
 </template>
+
+<style scoped>
+.chip {
+  color: var(--gd-text-muted);
+  box-shadow: inset 0 0 0 2px var(--gd-border);
+}
+
+.chip:hover {
+  color: var(--gd-text);
+}
+
+.chip--on,
+.chip--on:hover {
+  background: var(--gd-text);
+  color: var(--gd-bg-deep);
+  box-shadow: none;
+}
+
+.dev {
+  background: var(--gd-bg-deep);
+  box-shadow: 0 0 0 2px var(--gd-border);
+}
+
+.dev-btn {
+  background: var(--gd-accent);
+  color: var(--gd-on-accent);
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.25);
+}
+</style>

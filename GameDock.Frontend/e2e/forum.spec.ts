@@ -1,17 +1,5 @@
-import { expect, test, type Page } from '@playwright/test'
-
-async function login(page: Page) {
-    await page.goto('/')
-
-    await page.getByRole('button', { name: 'Sign In' }).click()
-
-    await page.getByLabel('Email').fill('test@gmail.com')
-    await page.getByLabel('Password').fill('Password')
-
-    await page.getByRole('button', { name: 'INSERT COIN TO PLAY' }).click()
-
-    await expect(page.getByText('Welcome Back, Player!')).not.toBeVisible()
-}
+import { expect, test } from '@playwright/test'
+import { apiBase, login } from './helpers'
 
 test('logged in user can create a forum post', async ({ page }) => {
     await login(page)
@@ -22,7 +10,7 @@ test('logged in user can create a forum post', async ({ page }) => {
 
     expect(token).toBeTruthy()
 
-    const response = await page.request.post('https://api.gamedoc.tech/api/posts', {
+    const response = await page.request.post(`${apiBase}/posts`, {
         headers: {
             Authorization: `Bearer ${token}`,
         },

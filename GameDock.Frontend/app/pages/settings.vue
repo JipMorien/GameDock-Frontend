@@ -32,15 +32,22 @@ const profileState = reactive({
   avatarId: 1,
 })
 
-const { data: profileData, pending, error } = await useAsyncData<BackendProfile>(
+// /profiles/me needs the login token, which only exists in the browser,
+// so don't fetch during server rendering.
+const { data: profileData, status, error } = await useAsyncData<BackendProfile>(
     'settings-profile',
-    () => api<BackendProfile>('/profiles/me'))
+    () => api<BackendProfile>('/profiles/me'),
+    { server: false })
 
-if (profileData.value) {
-  profileState.username = profileData.value.userName
-  profileState.bio = profileData.value.bio
-  profileState.avatarId = profileData.value.avatarId
-}
+const pending = computed(() => status.value === 'idle' || status.value === 'pending')
+
+// After a full page load the data arrives after setup, so fill the form when it does.
+watch(profileData, (profile) => {
+  if (!profile) return
+  profileState.username = profile.userName
+  profileState.bio = profile.bio ?? ''
+  profileState.avatarId = profile.avatarId
+}, { immediate: true })
 
 async function onSaveProfile() {
   isSavingProfile.value = true
@@ -83,108 +90,125 @@ async function onSaveProfile() {
 </script>
 
 <template>
-  <div class="min-h-screen py-8">
-    <UContainer>
-      <div class="text-center mb-8">
-        <h1 class="font-pixel text-2xl text-[var(--arcade-neon-cyan)] neon-text-cyan mb-2">
-          SETTINGS
-        </h1>
-        <p class="font-retro text-xl text-muted">
-          Manage your GameDock profile
+  <div class="min-h-screen pb-24 text-[var(--gd-text)]">
+    <UContainer class="max-w-4xl">
+      <PageHeader
+        title="Settings"
+        description="Pick your avatar, name and bio. This is what other players see on your profile and next to your forum posts."
+      />
+
+      <p v-if="pending" class="text-muted">
+        Loading your settings…
+      </p>
+
+      <div v-else-if="error" class="game-container rounded-2xl p-6">
+        <p class="text-[var(--gd-accent-hi)]">
+          Your profile could not be loaded.
+        </p>
+        <p class="mt-2 text-[var(--gd-text-muted)]">
+          Sign in again or refresh the page.
         </p>
       </div>
 
-      <div class="game-container rounded-lg p-6 max-w-3xl mx-auto">
-        <div v-if="pending" class="font-retro text-muted text-center">
-          Loading settings...
-        </div>
+      <UForm
+        v-else
+        :schema="profileSchema"
+        :state="profileState"
+        class="grid gap-6 lg:grid-cols-[17rem_1fr]"
+        @submit="onSaveProfile"
+      >
+        <!-- Live preview of how the profile looks to others -->
+        <aside class="game-container h-fit rounded-2xl p-6 text-center lg:sticky lg:top-24">
+          <p class="text-sm text-[var(--gd-text-muted)]">
+            Preview
+          </p>
+          <UAvatar
+            :src="`/avatars/avatar-${profileState.avatarId}.webp`"
+            :alt="profileState.username"
+            size="3xl"
+            class="mx-auto mt-4 ring-4 ring-[var(--gd-accent)]"
+          />
+          <p class="mt-4 font-display text-xl break-words">
+            {{ profileState.username || 'Your name' }}
+          </p>
+          <p class="mt-2 text-sm leading-relaxed break-words text-[var(--gd-text-muted)]">
+            {{ profileState.bio || 'No bio yet.' }}
+          </p>
+        </aside>
 
-        <div v-else-if="error" class="font-retro text-red-500 text-center">
-          Could not load your profile.
-        </div>
+        <div class="space-y-6">
+          <section class="game-container rounded-2xl p-6">
+            <h2 class="font-display text-lg">
+              Avatar
+            </h2>
+            <p class="mt-1 text-sm text-[var(--gd-text-muted)]">
+              Choose one of the available avatars.
+            </p>
 
-        <UForm
-            v-else
-            :schema="profileSchema"
-            :state="profileState"
-            class="space-y-6"
-            @submit="onSaveProfile"
-        >
-          <div class="flex items-center gap-6 pb-6 border-b border-[var(--arcade-neon-cyan)]/10">
-            <UAvatar
-                :src="`/avatars/avatar-${profileState.avatarId}.png`"
-                :alt="profileState.username"
-                size="3xl"
-                class="ring-4 ring-[var(--arcade-neon-cyan)] pulse-glow"
-            />
-
-            <div>
-              <p class="font-retro text-lg text-white mb-2">
-                Profile Picture
-              </p>
-              <p class="font-retro text-sm text-muted mb-3">
-                Choose one of the available avatars
-              </p>
-
-              <div class="flex flex-wrap gap-3">
-                <button
-                    v-for="avatar in avatars"
-                    :key="avatar"
-                    type="button"
-                    class="rounded-full border-2 p-1 transition-all"
-                    :class="profileState.avatarId === avatar
-                    ? 'border-[var(--arcade-neon-cyan)] scale-110'
-                    : 'border-transparent opacity-70 hover:opacity-100'"
-                    @click="profileState.avatarId = avatar"
+            <div class="mt-4 flex flex-wrap gap-3" role="radiogroup" aria-label="Avatar">
+              <button
+                v-for="avatar in avatars"
+                :key="avatar"
+                type="button"
+                role="radio"
+                :aria-checked="profileState.avatarId === avatar"
+                :aria-label="`Avatar ${avatar}`"
+                class="gd-focus rounded-full p-1 transition-[opacity,box-shadow] duration-150"
+                :class="profileState.avatarId === avatar
+                  ? 'shadow-[0_0_0_3px_var(--gd-accent)]'
+                  : 'opacity-60 hover:opacity-100'"
+                @click="profileState.avatarId = avatar"
+              >
+                <img
+                  :src="`/avatars/avatar-${avatar}.webp`"
+                  alt=""
+                  class="h-14 w-14 rounded-full object-cover"
                 >
-                  <img
-                      :src="`/avatars/avatar-${avatar}.png`"
-                      :alt="`Avatar ${avatar}`"
-                      class="w-12 h-12 rounded-full object-cover"
-                  >
-                </button>
-              </div>
+              </button>
             </div>
-          </div>
+          </section>
 
-          <UFormField name="username" label="Username">
-            <UInput
+          <section class="game-container space-y-5 rounded-2xl p-6">
+            <h2 class="font-display text-lg">
+              About you
+            </h2>
+
+            <UFormField name="username" label="Username" help="3 to 20 characters.">
+              <UInput
                 v-model="profileState.username"
-                placeholder="Enter your username"
-                class="font-retro"
-            />
-          </UFormField>
+                placeholder="Your username"
+                class="w-full"
+              />
+            </UFormField>
 
-          <UFormField name="bio" label="Bio">
-            <UTextarea
+            <UFormField name="bio" label="Bio">
+              <template #hint>
+                <span
+                  class="text-xs tabular-nums"
+                  :class="profileState.bio.length > 250 ? 'text-[var(--gd-accent-hi)]' : 'text-[var(--gd-text-muted)]'"
+                >
+                  {{ profileState.bio.length }} / 250
+                </span>
+              </template>
+              <UTextarea
                 v-model="profileState.bio"
                 placeholder="Tell other players something about yourself"
                 :rows="5"
-                class="font-retro"
-            />
-          </UFormField>
+                class="w-full"
+              />
+            </UFormField>
+          </section>
 
-          <div class="flex justify-end gap-3 pt-4">
-            <UButton
-                color="neutral"
-                variant="ghost"
-                class="font-retro"
-                to="/profile"
-            >
+          <div class="flex justify-end gap-3">
+            <UButton color="neutral" variant="ghost" to="/profile">
               Cancel
             </UButton>
-
-            <UButton
-                type="submit"
-                color="primary"
-                class="font-retro"
-                :loading="isSavingProfile"
-            >
-              Save Profile
+            <UButton type="submit" color="primary" :loading="isSavingProfile">
+              Save profile
             </UButton>
           </div>
-        </UForm>
-      </div>
+        </div>
+      </UForm>
     </UContainer>
   </div>
-</template>
+</template>
