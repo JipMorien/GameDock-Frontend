@@ -6,7 +6,10 @@ interface BackendPost {
     content: string
     createdAt: string
     userId: number
+    userName?: string | null
 }
+
+const authorName = (post: BackendPost) => post.userName ?? `User ${post.userId}`
 
 export const useForum = async () => {
     const api = useApi()
@@ -27,7 +30,7 @@ export const useForum = async () => {
         posts.value = (data.value ?? []).map(post => ({
             id: post.postId,
             author: {
-                username: `User ${post.userId}`,
+                username: authorName(post),
                 avatar: '/placeholder-user.jpg',
                 level: 1,
             },
@@ -55,7 +58,7 @@ export const useForum = async () => {
                 title: 'Forum Post',
                 content,
                 createdAt: new Date().toISOString(),
-                userId: 1,
+                // userId is set by the API from the login token
             },
         })
 
@@ -70,7 +73,7 @@ export const useForum = async () => {
         posts.value.unshift({
             id: post.postId,
             author: {
-                username: `User ${post.userId}`,
+                username: authorName(post),
                 avatar: '/placeholder-user.jpg',
                 level: 1,
             },
