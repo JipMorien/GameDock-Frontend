@@ -19,6 +19,7 @@ const reloadKey = ref(0)
 // off. So the iframe gets exactly the build's size (+ the bar), is scaled
 // down to the width of the screen box like a video, and the bar is clipped.
 const UNITY_FOOTER = 38
+const footer = computed(() => game.value?.footer ?? UNITY_FOOTER)
 const screenBox = ref<HTMLElement | null>(null)
 const scale = ref(1)
 let resizeObserver: ResizeObserver | null = null
@@ -86,7 +87,7 @@ function focusGame() {
                 class="game-frame absolute top-0 left-0 border-0"
                 :style="{
                   width: `${game.screen.width}px`,
-                  height: `${game.screen.height + UNITY_FOOTER}px`,
+                  height: `${game.screen.height + footer}px`,
                   transform: `scale(${scale})`,
                 }"
                 allow="fullscreen; gamepad"

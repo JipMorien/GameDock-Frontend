@@ -22,6 +22,12 @@ export interface Game {
    * fit, so nothing is cut off.
    */
   screen: { width: number, height: number }
+  /**
+   * Height of the bar the engine's web template draws under the canvas,
+   * which the game page clips off. Unity: 38 (the default). Godot fills the
+   * whole page and has no bar: 0.
+   */
+  footer?: number
   controls: { keys: string[], action: string }[]
 }
 
@@ -61,6 +67,25 @@ export const games: Game[] = [
     controls: [
       { keys: ['W', 'A', 'S', 'D'], action: 'Move' },
       { keys: ['Space'], action: 'Jump' },
+    ],
+  },
+  {
+    slug: 'procgen-dungeon',
+    title: 'Dungeon Crawler',
+    tagline: 'A new dungeon for every seed.',
+    description:
+      'A top-down dungeon crawler where every floor is generated on the spot. Pick the Rust or C# generator and a seed, then fight your way from the start room to the exit. The same seed always builds the same dungeon.',
+    banner: '/banners/DungeonCrawler.png',
+    playUrl: 'https://games.gamedoc.tech/procgen-dungeon/index.html',
+    online: false,
+    screen: { width: 1152, height: 648 },
+    footer: 0,
+    controls: [
+      { keys: ['W', 'A', 'S', 'D'], action: 'Move' },
+      { keys: ['Mouse'], action: 'Aim' },
+      { keys: ['Left click'], action: 'Shoot' },
+      { keys: ['E'], action: 'Interact' },
+      { keys: ['Esc'], action: 'Menu' },
     ],
   },
 ]
